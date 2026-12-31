@@ -10,9 +10,10 @@ if merged, main). Plan: paper/PLAN.md. Rules are NOT changed during the test; on
 3. python3 paper/run_day.py --store /home/claude/paper10/store --work /home/claude/paper10/work --day DAY
    Missed days are added first, in date order, from the replay (it keeps about 60 sessions).
 4. Check: recompute each trade's P&L and the account from the bars (/home/claude/paper10/verify.py work/journal.json).
-5. Swing account: fetch('/api/lab/swing') -> .paper (counts, account, trades).
+5. Account C: NIFTYBEES and GOLDBEES daily bars from /api/x/bars; bought at the 1 January open, half each, whole units, 0.1% slippage; mark at the close.
+   Swing account: fetch('/api/lab/swing') -> .paper (counts, account, trades).
 6. Back up: copy journal.json, journal.md and nse/ from work to branch paper-journal of the skill repo and push.
 7. Report to Riki, short: today's trades with profit or loss and why each closed, total so far, the Nifty over the same days, the swing account,
-   any tool problem found and what was fixed. Never call ten days proof. Goal he stated: Rs 2,000 a day; he is a beginner; Rs 1,00,000 pretend money.
+   any tool problem found and what was fixed. Never call ten days proof. Goal he stated on 1 Jan: Rs 1,000 a day from Rs 10,000 (count days reaching it yourself: the tool's line counts Rs 2,000); he is a beginner. Pretend money Rs 10,000 per account; this replaces any Rs 1,00,000 or Rs 2,000 in the scheduled messages.
    After the tenth day: a summary with the full table.
 No real orders, ever, from this run.
