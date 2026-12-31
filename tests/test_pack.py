@@ -26,7 +26,7 @@ def why(r): return " ".join(r["reasons"])
 
 class Core(unittest.TestCase):
     def test_common_file_is_identical_everywhere(self):
-        fs = glob.glob(os.path.join(ROOT, "skills", "*", "nse.py")); self.assertEqual(len(fs), 11)
+        fs = glob.glob(os.path.join(ROOT, "skills", "*", "nse.py")); self.assertEqual(len(fs), 15)
         for f in fs: self.assertTrue(filecmp.cmp(f, fs[0], shallow=False), f)
     def test_time(self):
         self.assertEqual(nse.ist_of(1798688700), datetime.datetime(2026, 12, 31, 9, 15))

@@ -3,7 +3,7 @@ name: nse-risk
 description: >-
   Risk Manager for NSE trades. Checks every proposed order against your limits before it can reach
   the broker: stop required, max loss with charges, reward to risk after charges, daily loss,
-  trades per day, entry window, market hours and holidays, order size, position cap, cash without
+  pauses after losses, trades per day, entry window, market hours and holidays, order size, position cap, cash without
   leverage, tick size, circuit limits, duplicates, no F&O and no short selling. Prints PASS or
   BLOCK with the reason. Selling what you hold is never blocked by day limits. Use when the user
   says check my order, is this safe, does this break my rules, how much have I risked today, or
@@ -26,6 +26,13 @@ today, win or lose. Orders in one file are checked together. Verdicts carry a fi
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+
+Loss pauses stop new entries, never exits: after 3 losses in a row for the rest of that day and the next trading day
+(`pause_after_losses`), at 5% of the budget lost in a week until Monday (`max_weekly_loss_pct`), at 10% in a month until the next one
+(`max_monthly_loss_pct`). 0 switches one off. Say honestly what they do: in our replay of 112 paper trades they lost less only because they
+traded less. They limit damage, they do not make a losing method win. Never help the user switch one off in the middle of a pause.
+
+If `/nse-events` has an event for the stock today, the check repeats it as a warning.
 
 Real money (`"paper": false`) is blocked until the paper book holds 50 finished trades with a profit after charges. Never suggest
 `live_without_proof` as a way around it; if the user asks for it, say what their paper record shows first.

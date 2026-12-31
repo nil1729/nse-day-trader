@@ -1,6 +1,6 @@
 # NSE Day Trader
 
-Eleven [Claude](https://claude.ai) skills for planning and paper trading intraday trades on the National Stock Exchange of India.
+Fifteen [Claude](https://claude.ai) skills for planning, testing and paper trading on the National Stock Exchange of India.
 Scan for a setup, read the filings, time the entry, set the exit, see the odds **after Indian charges**, size it, check it
 against your limits, and paper trade it on real candles.
 
@@ -32,6 +32,10 @@ against your limits, and paper trade it on real candles.
 | `/nse-alerts` | Price, stop, target and square-off alerts; NSE hours and holidays | `alerts.py` |
 | `/nse-analyst` | Quarterly results in crore rupees, against last year and last quarter | `facts.py` |
 | `/nse-insider` | Promoter and director trades, bulk deals and block deals | `insider.py` |
+| `/nse-events` | Warns what is due while you hold a stock: results, RBI, Fed, Budget, holidays | `events.py` |
+| `/nse-diary` | Why you bought, what would prove you wrong, and what your own record shows | `diary.py` |
+| `/nse-portfolio` | Too much in one stock or sector? Risk to your stops, delivery charges at five brokers | `portfolio.py` |
+| `/nse-lab` | Tests a buying rule on years of prices and says PASS or FAIL | `lab.py` |
 
 ## Install
 
@@ -69,12 +73,13 @@ Work in one folder of your own. Every file the skills write goes into an `nse/` 
 | Once a week | `/nse-scanner universe` |
 | Before 9:15 AM | `/nse-scanner daily` |
 | After 9:35 AM | `/nse-scanner orb`, then pick **one** stock |
-| Before the entry | `/nse-news SYMBOL` |
+| Before the entry | `/nse-news SYMBOL`, `/nse-events check SYMBOL`, `/nse-diary write SYMBOL` |
 | Watching | `/nse-entry watch SYMBOL` |
 | On the trigger | `/nse-exit`, `/nse-timemachine`, `/nse-budget`, `/nse-risk` |
 | The decision | `/nse-broker`, then type `yes` or `no` |
 | While it is open | `/nse-alerts check`, `/nse-broker` paper-update |
-| After 3:15 PM | `/nse-broker` paper-report |
+| After 3:15 PM | `/nse-broker` paper-report, `/nse-diary import` |
+| Any time | `/nse-lab` to test an idea, `/nse-portfolio check` for what you hold longer |
 
 ## Try it offline
 
@@ -125,7 +130,13 @@ Copy `skills/nse-budget/config.example.json` to `nse/config.json` in your workin
 | `flat_by` | 15:05 | Out by then, win or lose (15:10 at the latest) |
 | `slippage_pct` | 0.05 | Paid on paper market fills and stops |
 | `blocked` | `[]` | Symbols never to trade |
-| `charges` | `{}` | Your broker's rates, if not ₹20 or 0.03% an order |
+| `broker` | dhan | Sets the charges: `zerodha`, `dhan`, `groww`, `angelone` or `upstox` |
+| `charges` | `{}` | Your own rates, if they differ from the broker's published ones |
+| `charges_warn_pct` | 25 | Warns when charges add this much to the price risk of a trade |
+| `daily_goal_inr` | 1000 | Reports count the days that made this much. Nothing is traded to reach it |
+| `pause_after_losses` | 3 | Losses in a row that stop new entries for that day and the next trading day |
+| `max_weekly_loss_pct` / `max_monthly_loss_pct` | 5 / 10 | Share of the budget that stops new entries until Monday / next month |
+| `max_one_stock_pct` / `max_one_sector_pct` / `max_total_risk_pct` | 20 / 35 / 6 | `/nse-portfolio` limits: rules of thumb, not tested results |
 | `extra_holidays` | `{}` | Sudden NSE holidays, `{"YYYY-MM-DD": "reason"}` |
 | `paper` | true | Paper account |
 | `live_without_proof` | false | Real money stays blocked until 50 finished paper trades show a profit after charges |
@@ -143,9 +154,14 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
   3:40 PM for stocks with F&O contracts. (From 3 August to 4 December those stocks stopped at 3:15 PM.) Brokers square off intraday
   positions well before the close, so the pack plans nothing after 3:15 PM and is flat by 3:05 PM.
 - **Charges are in every number.** Brokerage, STT, exchange and SEBI fees, stamp duty and GST. The defaults were checked on
-  31 December 2026 and can be changed in the config.
+  1 January 2027 and can be changed in the config.
 - **The Time Machine** draws each 5-minute bar from the stock's own bars at the same time of day over about 60 days. A bar that touches
-  both sides counts as the stop. Same data and same seed give the same numbers. It is a simulation, not a prediction.
+  both sides counts as the stop. Same data and same seed give the same numbers. **In our own test its odds did not help pick better trades**,
+  and it says so before every result.
+- **Your broker matters on small trades.** ₹7,500 bought and sold the same day costs about ₹8 at Zerodha or Dhan and ₹20 at Upstox, Groww
+  or Angel One. `size.py --brokers` shows it for your trade, and small trades that pay too much get a warning.
+- **Loss pauses limit damage, they do not make a losing method win.** Replayed on our 112 paper trades, the three-in-a-row pause cut the loss
+  from ₹1,371 to ₹870 only by making 76 trades instead of 112: the loss per trade hardly changed (₹11 against ₹12).
 - **Paper fills are strict.** A limit order fills only if a later bar trades at the price. There is no fill on hope.
 - **Paper and live never mix.** Each has its own portfolio file, trade count and daily loss.
 - **A yes lasts 5 minutes.** After that the order has to be checked and approved again.
@@ -211,6 +227,8 @@ rules, out of git.
 - The holiday list covers 2026 and 2027. Muhurat sessions are not included.
 - Yahoo sometimes misses a quarter of results. The tool names it and prints `n/a`.
 - NSE's insider feed can go stale for months. The tool warns when it does.
+- RBI policy dates after March 2027 were not published yet, and the Budget day is only the usual one. `/nse-events` says so.
+- `/nse-lab` uses today's stock list: companies that failed are missing, so its results look better than they were.
 - A stop is a plan, not a guarantee: gaps and lower circuits can fill far past it.
 
 ## Development
@@ -237,11 +255,12 @@ for d in skills/nse-*/; do [ "$d" = "skills/nse-scanner/" ] || cp skills/nse-sca
 ```
 
 `RELIANCE.json` holds one real session. `DEMO-60d.json` has 45 synthetic sessions before it and is for testing only: never read
-its odds as real. Each December, add the next year's holidays from the NSE circular to `HOLIDAYS` in `nse.py`.
+its odds as real. Each December, add the next year's holidays from the NSE circular to `HOLIDAYS` in `nse.py`, and the
+RBI, Fed and Budget dates to `MARKET_EVENTS`. Check `BROKERS` against the brokers' price pages at the same time.
 
 ## Credits
 
 The Indian version of [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) by Jake Schincariol: same eleven jobs
-and method, with the tools rewritten for the NSE. Not affiliated with him, the NSE, SEBI, Yahoo, Dhan or Zerodha.
+and method, with the tools rewritten for the NSE, plus four more. Not affiliated with him, the NSE, SEBI, Yahoo, Dhan or Zerodha.
 
 [MIT License](LICENSE)

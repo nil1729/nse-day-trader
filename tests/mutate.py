@@ -4,7 +4,8 @@ Display-only functions are left out. Some misses are harmless: < and <= can be t
 import ast, concurrent.futures as cf, copy, glob, os, random, shutil, subprocess, sys, tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {"main", "report", "describe", "chart", "trade_line", "plain", "cmd_log", "cmd_show", "fetch", "yahoo", "run", "nse_file", "_open", "crore", "calendar_note", "cmd_backtest", "cmd_weights", "cmd_watch", "cmd_watchlist"}
-FILES = ["nse-risk/check.py", "nse-broker/ticket.py", "nse-budget/size.py", "nse-timemachine/timemachine.py", "nse-exit/exit.py", "nse-entry/entry.py", "nse-scanner/nse.py"]
+FILES = ["nse-risk/check.py", "nse-broker/ticket.py", "nse-budget/size.py", "nse-timemachine/timemachine.py", "nse-exit/exit.py", "nse-entry/entry.py", "nse-scanner/nse.py",
+         "nse-events/events.py", "nse-diary/diary.py", "nse-portfolio/portfolio.py", "nse-lab/lab.py"]
 CMP = {ast.Lt: ast.GtE, ast.LtE: ast.Gt, ast.Gt: ast.LtE, ast.GtE: ast.Lt, ast.Eq: ast.NotEq, ast.NotEq: ast.Eq}
 EDGE = {ast.Lt: ast.LtE, ast.LtE: ast.Lt, ast.Gt: ast.GtE, ast.GtE: ast.Gt}
 BIN = {ast.Add: ast.Sub, ast.Sub: ast.Add, ast.Mult: ast.Div, ast.Div: ast.Mult}

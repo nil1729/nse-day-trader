@@ -182,6 +182,8 @@ def cmd_show(d):
         for w in (r or {}).get("warnings", []):
             print("  note: " + w)
         if not d.cfg["paper"]:
+            if d.cfg["broker"] != "dhan":
+                print("  These fields are Dhan's. This pack has no tested way to send an order to %s: enter the order there yourself." % d.cfg["broker"])
             print("  Fields for the broker connector:")
             for line in json.dumps(broker_fields(o), indent=2).splitlines():
                 print("    " + line)
@@ -238,8 +240,13 @@ def cmd_result(d):
 def record_fill(d, sym, side, qty, price):
     v = qty * price
     fees = nse.charges(v if side == "BUY" else 0, v if side == "SELL" else 0, d.cfg["charges"])["total"]
+    extra = {}
+    if side == "SELL":                                 # what the trade made, for the loss pauses in /nse-risk
+        held = next((p for p in (nse.read_json(d.a.portfolio, "portfolio", False) or {}).get("positions", []) if p["symbol"] == sym), None)
+        if held:
+            extra["pnl"] = round(qty * (price - held["avg_price"]) - fees - nse.charges(qty * held["avg_price"], 0, d.cfg["charges"])["total"], 2)
     pf = d.fill(sym, side, qty, price, fees)
-    d.log({"symbol": sym, "side": side, "qty": qty}, "filled", price=price, charges=fees)
+    d.log({"symbol": sym, "side": side, "qty": qty}, "filled", price=price, charges=fees, **extra)
     print("Recorded the fill: %s %d %s at %s, about %s charges. Cash %s." % (side, qty, sym, inr(price, True), inr(fees, True), inr(pf["cash"], True)))
 
 
@@ -334,7 +341,8 @@ def cmd_paper(d):
     book = nse.read_json(d.a.paper_file, "paper book", False) or {"trades": []}
     t = {"id": len(book["trades"]) + 1, "symbol": o["symbol"], "date": d.today, "qty": o["qty"], "order_type": o["order_type"],
          "price": o["price"], "stop": o["stop_loss"], "target": o["target"], "max_loss": rec["max_loss"],
-         "flat_by": (o.get("plan") or {}).get("flat_by") or d.cfg["flat_by"], "placed_at": nse.stamp(d.now), "status": "waiting"}
+         "flat_by": (o.get("plan") or {}).get("flat_by") or d.cfg["flat_by"], "placed_at": nse.stamp(d.now), "status": "waiting",
+         "setup": (o.get("plan") or {}).get("setup")}
     book["trades"].append(t)
     nse.write_json(d.a.paper_file, book)
     d.log(o, "placed", fingerprint=rec["fingerprint"], kind="entry", max_loss=rec["max_loss"], broker_id="PAPER-%d" % t["id"])
@@ -394,6 +402,12 @@ def cmd_paper_report(d):
     rs = [t["r_net"] for t in done if t["r_net"] is not None]
     if rs:
         print("Average %+.2fR a trade. Worst fall from a peak: %s." % (statistics.mean(rs), inr(dd)))
+    days = {}
+    for t in done:
+        days[t["date"]] = days.get(t["date"], 0) + t["pnl"]
+    goal = nse.num(d.cfg.get("daily_goal_inr"))
+    print("%d trading days: %d ended up, %d ended down%s." % (len(days), sum(v > 0 for v in days.values()), sum(v < 0 for v in days.values()),
+          ", %d made your goal of %s or more" % (sum(v >= goal for v in days.values()), inr(goal)) if goal else ""))
     if len(done) < 50:
         print("%d trades is too few to judge a method. Keep it on paper to at least 50." % len(done))
     return 0
