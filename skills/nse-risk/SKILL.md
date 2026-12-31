@@ -27,6 +27,9 @@ today, win or lose. Orders in one file are checked together. Verdicts carry a fi
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
 
+Real money (`"paper": false`) is blocked until the paper book holds 50 finished trades with a profit after charges. Never suggest
+`live_without_proof` as a way around it; if the user asks for it, say what their paper record shows first.
+
 ## Steps
 
 1. If the price may have moved, refresh it first: `/nse-alerts` quote SYMBOL --write.

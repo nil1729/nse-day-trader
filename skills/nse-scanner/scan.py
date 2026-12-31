@@ -325,6 +325,8 @@ def cmd_orb(a):
             h["at"], h["symbol"], inr(h["price"], True), nse.p2(h["or_low"]), nse.p2(h["or_high"]), h["pct_over"],
             h["traded_value_cr"]))
     tail(a, hits)
+    if hits:
+        print(nse.ORB_RESULT)
     return 0 if hits else 1
 
 

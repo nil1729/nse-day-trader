@@ -42,6 +42,8 @@ NSE surveillance remark (GSM, ASM, ESM). A blank band in the file means "No Band
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+When Yahoo cannot be reached and the market-lab connector is available, use its `scan_breakouts` tool instead of `scan.py`: same rules,
+and it leaves out stocks NSE restricts. Tell the user the rule's record before anything else: breakouts lost money after charges.
 
 ## Steps
 

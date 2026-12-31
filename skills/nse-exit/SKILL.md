@@ -28,6 +28,8 @@ brokers square off intraday positions around 3:10.
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+When Yahoo cannot be reached and the market-lab connector is available, call its `price_bars` tool for the stock, save the answer
+unchanged as `nse/charts/SYMBOL.json`, and pass `--offline nse/charts`.
 
 ## Steps
 

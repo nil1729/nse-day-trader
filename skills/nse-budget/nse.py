@@ -26,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 UA = "Mozilla/5.0 (compatible; nse-day-trader/%s)" % VERSION
 PAUSE, BACKOFF = 0.4, 5.0
 IST = datetime.timedelta(hours=5, minutes=30)
@@ -61,8 +61,11 @@ DEFAULTS = {
     "max_trades_per_day": 3, "max_orders_per_day": 10, "min_reward_risk": 1.0, "require_stop": True,
     "no_entries_before": "09:30", "no_entries_after": "14:30", "flat_by": "15:05",
     "slippage_pct": 0.05, "broker": "dhan", "paper": True, "blocked": [], "allow_short": False,
-    "charges": {}, "extra_holidays": {},
+    "charges": {}, "extra_holidays": {}, "live_without_proof": False,
 }
+PROOF_TRADES = 50                      # finished paper trades wanted before real money
+ORB_RESULT = ("Tested on 223 NSE stocks, 5 Oct to 31 Dec 2026: this opening-range breakout rule LOST about 0.3 times the amount risked "
+              "per trade after charges, and entering at random did better. Paper only.")
 # Equity intraday on NSE, percent of traded value. Checked against zerodha.com/pricing on 2026-12-31.
 CHARGES = {"brokerage_pct": 0.03, "brokerage_max": 20.0, "stt_sell_pct": 0.025, "exchange_pct": 0.00307,
            "sebi_pct": 0.0001, "stamp_buy_pct": 0.003, "gst_pct": 18.0}
@@ -438,9 +441,37 @@ def series(res):
             "meta": res.get("meta") or {}}
 
 
+def market_lab_chart(doc, sym):
+    """The answer of market-lab's price_bars tool (or its /api/x/bars page), as a chart."""
+    if str(doc.get("sym") or "").upper() != clean_symbol(sym):
+        raise ToolError("the candles are for %s, not %s" % (doc.get("sym"), clean_symbol(sym)))
+    step = {"5m": 5, "1d": 375}.get(doc.get("interval"))
+    rows = doc.get("candles")
+    if step is None or not rows or list(doc.get("columns") or [])[1:] != ["open", "high", "low", "close", "volume"]:
+        raise ToolError("the market-lab candles for %s are empty or not in the shape this tool knows" % sym)
+    t = []
+    for r in rows:
+        at = str(r[0])
+        try:
+            t.append(ts_of(datetime.datetime.strptime(at if len(at) > 10 else at + " 09:15", "%Y-%m-%d %H:%M")))
+        except ValueError:
+            raise ToolError("a market-lab candle has an unreadable time: %s" % at)
+    if t != sorted(set(t)):
+        raise ToolError("the market-lab candles for %s are not in time order" % sym)
+    last = ist_of(t[-1]).date()
+    before = [r[4] for x, r in zip(t, rows) if ist_of(x).date() < last]
+    today = [r[5] or 0 for x, r in zip(t, rows) if ist_of(x).date() == last]
+    meta = {"symbol": ysym(sym), "regularMarketPrice": rows[-1][4], "regularMarketTime": t[-1] + step * 60, "regularMarketVolume": sum(today),
+            "previousClose": before[-1] if before else None, "chartPreviousClose": before[-1] if before else None}
+    q = {k: [r[i] for r in rows] for i, k in enumerate(("open", "high", "low", "close", "volume"), 1)}
+    return {"meta": meta, "timestamp": t, "indicators": {"quote": [q]}}
+
+
 def parse_chart(text, sym):
     try:
         doc = json.loads(text)
+        if isinstance(doc, dict) and "candles" in doc:
+            return series(market_lab_chart(doc, sym))
         res = doc["chart"]["result"]
     except (ValueError, KeyError, TypeError):
         raise ToolError("Yahoo returned something unexpected for %s" % sym)
