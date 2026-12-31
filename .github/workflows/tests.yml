@@ -7,8 +7,9 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04          # the newest runner that still has Python 3.8
     strategy:
+      fail-fast: false
       matrix:
         python: ["3.8", "3.13"]
     steps:
