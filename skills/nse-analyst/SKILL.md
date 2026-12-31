@@ -27,7 +27,9 @@ If a site cannot be reached, say so plainly and never fill in a price from memor
 
 ## Steps
 
-1. Run it for the stock.
+1. Run it for the stock. If it prints OUT OF DATE, names a missing quarter, or says the company reports in dollars, do not
+   present its last column as the latest results. When the market-lab connector is available, use its `company_research` tool:
+   its quarters come from NSE filings, in crore rupees. Its income includes other income, so never mix the two in one row.
 2. For the latest quarter, open the company's own results (the filing linked by `/nse-news`, or its investor-relations page found by
    web search) and check revenue and net profit. If a year-ago quarter is missing, take it from that PDF, which always shows it.
    Say which numbers came from where, and whether they are consolidated or standalone.

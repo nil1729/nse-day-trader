@@ -26,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.0.0"
+VERSION = "1.1.1"
 UA = "Mozilla/5.0 (compatible; nse-day-trader/%s)" % VERSION
 PAUSE, BACKOFF = 0.4, 5.0
 IST = datetime.timedelta(hours=5, minutes=30)
@@ -39,6 +39,7 @@ DAILY_DONE = datetime.time(15, 45)     # today's daily bar is trusted after this
 BAR = 5                                # minutes
 SESSION_BARS = 72                      # 9:15 to 3:15 in 5-minute bars
 FRESH_MINUTES = 15
+TICK_DRIFT = 0.15                      # how far a price may have moved since NSE set its tick
 HOLIDAYS = {
     "2026-01-15": "Maharashtra municipal elections", "2026-01-26": "Republic Day", "2026-03-03": "Holi",
     "2026-03-26": "Shri Ram Navami", "2026-03-31": "Shri Mahavir Jayanti", "2026-04-03": "Good Friday",
@@ -202,13 +203,24 @@ def p2(x):
     return "%.2f" % float(x)
 
 
-def tick(price):
-    """NSE cash-market tick for a price. NSE fixes each stock's tick from an earlier closing
-    price, so a stock that just crossed a boundary can differ: the broker's tick wins."""
+def band_tick(price):
+    """NSE's cash-market tick table."""
     for top, t in ((250, 0.01), (1000.0001, 0.05), (5000.0001, 0.10), (10000.0001, 0.50), (20000.0001, 1.0)):
         if price < top:
             return t
     return 5.0
+
+
+def tick(price):
+    """The tick to use for a new order. NSE fixes each stock's tick from an EARLIER closing price, so a stock
+    that has since moved across a boundary keeps its old tick. Every tick divides the next one up, so near a
+    boundary the bigger tick is valid under both."""
+    return band_tick(price * (1 + TICK_DRIFT))
+
+
+def fine_tick(price):
+    """The smallest tick the stock could still have: a price off this one is certainly wrong."""
+    return band_tick(price / (1 + TICK_DRIFT))
 
 
 def to_tick(price, how="near", t=None):

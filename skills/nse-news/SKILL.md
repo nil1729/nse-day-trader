@@ -30,7 +30,8 @@ If a site cannot be reached, say so plainly and never fill in a price from memor
 
 ## Steps
 
-1. Run the tool. Read the filing behind every `!` item for the user's stock (the link is the PDF) before summing it up.
+1. Run the tool. If it prints INCOMPLETE, tell the user which hours were not covered: NSE's feed usually holds only today's
+   filings. Read the filing behind every `!` item for the user's stock (the link is the PDF) before summing it up.
 2. Search the web for press headlines on the same stock from the last day. Say which facts come from a filing and which from
    the press; if they disagree, the filing wins.
 3. Give a short brief per stock: what happened, the source link, the move, and what it means for the setup. If results or a

@@ -86,8 +86,12 @@ def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=No
         if typ == "LIMIT" and not price:
             bad.append("format: a limit order needs a price")
         for name, v in (("price", price), ("stop", stop), ("target", target)):
-            if v and abs(nse.to_tick(v, "near", nse.tick(price or v)) - v) > 0.001:
-                bad.append("tick: the %s %s is not on NSE's %s tick" % (name, nse.p2(v), nse.tick(price or v)))
+            fine, safe = nse.fine_tick(price or v or 1), nse.tick(price or v or 1)
+            if v and abs(nse.to_tick(v, "near", fine) - v) > 0.001:
+                bad.append("tick: the %s %s is not on NSE's %s tick" % (name, nse.p2(v), fine))
+            elif v and abs(nse.to_tick(v, "near", safe) - v) > 0.001:
+                warn.append("tick: the %s %s is fine on a %s tick, but this stock may still be on %s; the broker could reject it"
+                            % (name, nse.p2(v), fine, safe))
         have = held(portfolio, sym)
         kind = "exit" if side == "SELL" and 0 < qty <= have else "entry"
         if side == "SELL" and kind == "entry":

@@ -52,7 +52,7 @@ def size_trade(plan, cfg, today, budget=None, limit=None, price=None, cash=None,
     if sym in {str(b).upper() for b in cfg["blocked"]}:
         raise ToolError("%s is on your blocked list" % sym)
     budget = float(budget or cfg["budget"])
-    ref, src = float(plan["entry"]), "plan"
+    ref, src = nse.to_tick(float(plan["entry"]), "up"), "plan"
     if limit:
         ref, src = nse.to_tick(limit), "limit"
     elif price and price > ref:

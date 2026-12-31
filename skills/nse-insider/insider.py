@@ -150,9 +150,12 @@ def feed_age(items, now):
 
 def cmd_new(a):
     now = nse.parse_now(a.now)
-    items = []
+    items, repeats = [], 0
     for it in _safe_xml(nse.nse_file(FEED, a.file)).iter("item"):
         g = {c.tag: (c.text or "").strip() for c in it}
+        if g.get("link") and any(x["link"] == g["link"] for x in items):
+            repeats += 1                       # NSE can list one filing several times
+            continue
         items.append({"company": g.get("title", ""), "link": g.get("link", ""), "filed": g.get("pubDate", "")})
     state = nse.read_json(a.state, "insider state", False) or {"seen": []}
     seen = set(state["seen"])
@@ -161,7 +164,8 @@ def cmd_new(a):
     want += [a.company.lower()] if a.company else []
     strip = lambda t: re.sub(r"\b(limited|ltd)\b\.?", "", t.lower()).strip()
     todo = [i for i in items if (a.all or i["link"] not in seen) and (not want or any(strip(w) in strip(i["company"]) for w in want))]
-    print("%d insider filings in NSE's feed, %d to show, %s IST." % (len(items), len(todo), now.strftime("%Y-%m-%d %H:%M")))
+    print("%d insider filings in NSE's feed%s, %d to show, %s IST." % (
+        len(items), " (%d repeats left out)" % repeats if repeats else "", len(todo), now.strftime("%Y-%m-%d %H:%M")))
     if items:
         print("Newest in the feed: %s." % items[0]["filed"])
         old = feed_age(items, now)
