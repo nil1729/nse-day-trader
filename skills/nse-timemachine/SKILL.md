@@ -12,6 +12,9 @@ argument-hint: "[path to plan.json]"
 
 # nse-timemachine
 
+**Tell the user this first, every time:** in our own test these odds did not help pick better trades. Trades with good odds did no better
+than trades with bad odds. The tool is useful for one thing: seeing what charges do to a plan.
+
 Asks one question before any money is at risk: if today behaves like this stock's last 60 days, does this plan pay after charges?
 
 ```bash
@@ -43,7 +46,7 @@ setting tried makes a lucky answer more likely, so tell the user how many were t
 ## Steps
 
 1. Run it on today's plan, right after `/nse-exit`.
-2. Tell the user, in this order: the odds, the average result after charges, the history line, then the verdict exactly as printed,
+2. Tell the user, in this order: that these odds did not help pick better trades in our test, the odds, the average result after charges, the history line, then the verdict exactly as printed,
    with the seed. If the history has under 30 trades, say it is a small sample.
 3. If the verdict is break-even or toward the stop, say so plainly. That is the point of the tool. Do not re-run with other
    seeds, targets or stops until something looks good; that is fooling yourself, and say so if the user asks for it.

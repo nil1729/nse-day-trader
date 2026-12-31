@@ -19,6 +19,7 @@ python3 "${CLAUDE_SKILL_DIR}/size.py" --write                       # nse/plan.j
 python3 "${CLAUDE_SKILL_DIR}/size.py" --limit 1224 --write
 python3 "${CLAUDE_SKILL_DIR}/size.py" --market --write
 python3 "${CLAUDE_SKILL_DIR}/size.py" --weights RELIANCE=40,TCS=35,SBIN=25   # split a holding budget, writes no order
+python3 "${CLAUDE_SKILL_DIR}/size.py" --brokers                     # the same trade at each broker
 ```
 
 ## Setting the rules (once)
@@ -30,7 +31,10 @@ If `nse/config.json` does not exist, copy `config.example.json` from this folder
 - `max_position_pct` (75), `max_order_inr` (80,000), `max_trades_per_day` (3), `min_reward_risk` (1.0, measured after charges).
 - `no_entries_before` / `no_entries_after` (09:30 / 14:30) and `flat_by` (15:05, never later than 15:10), IST.
 - `blocked`: symbols never to trade, for example an employer's stock. `extra_holidays`: `{"2027-02-10": "reason"}` for a sudden NSE holiday.
-- `charges`: only if their broker is not ₹20 or 0.03% an order, for example `{"brokerage_max": 0}`.
+- `broker`: ask which one they use: `zerodha`, `dhan`, `groww`, `angelone` or `upstox`. It sets the real charges. `charges` is only for rates that
+  differ from the published ones, for example `{"brokerage_max": 0}`.
+- `pause_after_losses` (3), `max_weekly_loss_pct` (5), `max_monthly_loss_pct` (10): when to stop after losses. `daily_goal_inr` (1,000) is only
+  counted in reports. Never raise the size or the number of trades to reach it.
 - `paper`: leave it true.
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
@@ -39,8 +43,9 @@ If a site cannot be reached, say so plainly and never fill in a price from memor
 ## Steps
 
 1. Run `size.py --write`. Show the four limits, which one decided, the rupees, and the loss at the stop with charges.
-2. If it refuses, say why in one line. Never raise a limit or tighten a stop to get more shares.
-3. Hand over to `/nse-risk`.
+2. If it prints SMALL TRADE, read that line to the user before anything else: charges are eating the trade.
+3. If it refuses, say why in one line. Never raise a limit or tighten a stop to get more shares.
+4. Hand over to `/nse-risk`.
 
 ## Never
 

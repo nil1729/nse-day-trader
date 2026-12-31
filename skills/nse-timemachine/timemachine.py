@@ -320,7 +320,7 @@ def cmd_backtest(a, cfg, now):
 
 def report(d):
     p, m, h, c = d["plan"], d["mc"], d["history"], d["charges"]
-    out = ["%s, %s: entry %s, stop %s, target %s (%gR, risk %s a share)." % (
+    out = [nse.TM_RECORD, "", "%s, %s: entry %s, stop %s, target %s (%gR, risk %s a share)." % (
         p["symbol"], p["date"], inr(p["entry"], True), inr(p["stop"], True), inr(p["target"], True), p["target_r"], inr(p["risk_per_share"], True)),
         "%s replays from the %s entry to %s IST (%d bars), seed %d, drawn from %d full sessions (%s to %s)." % (
             "{:,}".format(m["replays"]), nse.ampm(nse.slot_time(datetime.date.fromisoformat(p["date"]), d["entry_bar"] + 1)), d["until"],
@@ -405,7 +405,7 @@ def main(argv=None):
         return cmd_backtest(a, nse.load_config(a.config), nse.parse_now(a.now))
     if a.cmd == "chart":
         d = nse.read_json(a.source, "result (use run --write first)")
-        print("\n".join(chart(d) + [d["verdict"]]))
+        print("\n".join([nse.TM_RECORD, ""] + chart(d) + [d["verdict"]]))
         return 0
     cfg, now = nse.load_config(a.config), nse.parse_now(a.now)
     if a.symbol:
@@ -422,6 +422,7 @@ def main(argv=None):
     if plan.get("interval", "5m") != "5m":
         raise ToolError("the time machine needs a plan made on 5-minute bars")
     d = time_machine(nse.get_chart(plan["symbol"], "60d", "5m", a.offline), plan, cfg, now, a.replays, a.seed, a.window, a.until)
+    d["read_first"] = nse.TM_RECORD
     if a.write:
         nse.write_json(a.write, d)
     print(json.dumps(d, indent=2, ensure_ascii=False) if a.json else "\n".join(report(d)))

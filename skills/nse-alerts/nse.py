@@ -26,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 UA = "Mozilla/5.0 (compatible; nse-day-trader/%s)" % VERSION
 PAUSE, BACKOFF = 0.4, 5.0
 IST = datetime.timedelta(hours=5, minutes=30)
@@ -62,13 +62,37 @@ DEFAULTS = {
     "no_entries_before": "09:30", "no_entries_after": "14:30", "flat_by": "15:05",
     "slippage_pct": 0.05, "broker": "dhan", "paper": True, "blocked": [], "allow_short": False,
     "charges": {}, "extra_holidays": {}, "live_without_proof": False,
+    "pause_after_losses": 3, "max_weekly_loss_pct": 5, "max_monthly_loss_pct": 10, "daily_goal_inr": 1000, "charges_warn_pct": 25,
+    "max_one_stock_pct": 20, "max_one_sector_pct": 35, "max_total_risk_pct": 6,
 }
+TM_RECORD = ("Read this first: in our own test these odds did NOT help pick better trades. Trades with good odds did no better than trades "
+             "with bad odds. Use them to see what charges do, never as a reason to buy.")
 PROOF_TRADES = 50                      # finished paper trades wanted before real money
 ORB_RESULT = ("Tested on 223 NSE stocks, 5 Oct to 31 Dec 2026: this opening-range breakout rule LOST about 0.3 times the amount risked "
               "per trade after charges, and entering at random did better. Paper only.")
 # Equity intraday on NSE, percent of traded value. Checked against zerodha.com/pricing on 2026-12-31.
-CHARGES = {"brokerage_pct": 0.03, "brokerage_max": 20.0, "stt_sell_pct": 0.025, "exchange_pct": 0.00307,
+CHARGES = {"brokerage_pct": 0.03, "brokerage_max": 20.0, "brokerage_min": 0.0, "stt_sell_pct": 0.025, "exchange_pct": 0.00307,
            "sebi_pct": 0.0001, "stamp_buy_pct": 0.003, "gst_pct": 18.0}
+# Published resident rates per executed order, checked 1 January 2027 on each broker's own page (Dhan: chittorgarh.com). delivery = (percent,
+# most, least) in rupees; dp = depository fee per stock per selling day before GST. No brokerage may pass 2.5% of the order.
+BROKERS = {
+    "zerodha": {"brokerage_pct": 0.03, "brokerage_max": 20.0, "brokerage_min": 0.0, "delivery": (0, 0, 0), "dp": 13.0},
+    "dhan": {"brokerage_pct": 0.03, "brokerage_max": 20.0, "brokerage_min": 0.0, "delivery": (0, 0, 0), "dp": 12.5},
+    "upstox": {"brokerage_pct": 0.1, "brokerage_max": 20.0, "brokerage_min": 0.0, "delivery": (100, 20, 20), "dp": 20.0},
+    "groww": {"brokerage_pct": 0.1, "brokerage_max": 20.0, "brokerage_min": 5.0, "delivery": (0.1, 20, 5), "dp": 20.0},
+    "angelone": {"brokerage_pct": 0.1, "brokerage_max": 20.0, "brokerage_min": 5.0, "delivery": (0.1, 20, 5), "dp": 20.0},
+}
+ORDER_CAP_PCT = 2.5
+# Days that move the whole market. (time IST or None, what, sure). RBI: rbi.org.in press release 62422. Fed: federalreserve.gov, 12 November
+# 2026 (October 2027 has no decision). The Fed speaks at night in India, so the day here is the next one.
+MARKET_EVENTS = {
+    "2027-01-28": (None, "US Fed decision overnight", True), "2027-02-01": ("11:00", "Union Budget speech (usual day, not announced yet)", False),
+    "2027-02-05": ("10:00", "RBI policy decision", True), "2027-03-18": (None, "US Fed decision overnight", True),
+    "2027-04-29": (None, "US Fed decision overnight", True), "2027-06-10": (None, "US Fed decision overnight", True),
+    "2027-07-29": (None, "US Fed decision overnight", True), "2027-09-16": (None, "US Fed decision overnight", True),
+    "2027-11-18": (None, "US Fed decision overnight", True),
+}
+RBI_KNOWN_TO = "2027-03-31"            # the RBI had not published 2027-28 dates when this was written
 SYMBOL = re.compile(r"^[A-Z0-9][A-Z0-9&\-]{0,19}$")
 
 
@@ -233,11 +257,33 @@ def to_tick(price, how="near", t=None):
     return round(k * t, 2)
 
 
+def order_fee(value, pct, most, least):
+    """Brokerage on one executed order: a percentage, never over `most`, not under `least`, and never over the exchange cap."""
+    return min(max(min(value * pct / 100, most), least), value * ORDER_CAP_PCT / 100) if value > 0 else 0.0
+
+
+DELIVERY_STT = {"stock": (0.1, 0.1), "index fund": (0, 0.001), "gold fund": (0, 0)}       # percent on the buy and on the sell
+
+
+def delivery_charges(buy_value, sell_value, broker="dhan", kind="stock"):
+    """Shares kept overnight or longer: a buy, a sell, or both. Selling costs a depository fee per stock per day."""
+    stt = DELIVERY_STT[kind]
+    b = BROKERS[broker]
+    turnover = buy_value + sell_value
+    brokerage = sum(order_fee(v, *b["delivery"]) for v in (buy_value, sell_value))
+    exch, sebi, dp = turnover * CHARGES["exchange_pct"] / 100, turnover * CHARGES["sebi_pct"] / 100, b["dp"] if sell_value > 0 else 0.0
+    out = {"brokerage": brokerage, "stt": (buy_value * stt[0] + sell_value * stt[1]) / 100, "exchange": exch, "sebi": sebi, "stamp": buy_value * 0.00015, "dp": dp,
+           "gst": (brokerage + exch + sebi + dp) * CHARGES["gst_pct"] / 100}
+    out = {k: round(v, 2) for k, v in out.items()}
+    out["total"] = round(sum(out.values()), 2)
+    return out
+
+
 def charges(buy_value, sell_value, rates=None):
     """One intraday round trip: two executed orders. Returns every line and the total, in rupees."""
     r = dict(CHARGES, **(rates or {}))
     turnover = buy_value + sell_value
-    brokerage = sum(min(v * r["brokerage_pct"] / 100, r["brokerage_max"]) for v in (buy_value, sell_value) if v > 0)
+    brokerage = sum(order_fee(v, r["brokerage_pct"], r["brokerage_max"], r["brokerage_min"]) for v in (buy_value, sell_value))
     exch, sebi = turnover * r["exchange_pct"] / 100, turnover * r["sebi_pct"] / 100
     out = {"brokerage": brokerage, "stt": sell_value * r["stt_sell_pct"] / 100, "exchange": exch, "sebi": sebi,
            "stamp": buy_value * r["stamp_buy_pct"] / 100, "gst": (brokerage + exch + sebi) * r["gst_pct"] / 100}
@@ -299,6 +345,17 @@ def load_config(path="nse/config.json"):
     for k in ("budget", "max_loss_per_trade_inr", "max_daily_loss_inr", "max_order_inr"):
         if cfg.get(k) is not None and (num(cfg[k]) is None or num(cfg[k]) <= 0):
             raise ToolError("%s in %s must be a rupee amount above 0" % (k, path))
+    broker = str(cfg["broker"] or "").lower().replace(" ", "").replace("-", "")
+    if broker not in BROKERS:
+        raise ToolError("broker in %s must be one of %s; for another one keep the closest and put its rates in \"charges\"" % (path, ", ".join(sorted(BROKERS))))
+    if not isinstance(cfg["charges"], dict):
+        raise ToolError("charges in %s must hold a JSON object" % path)
+    cfg["broker"] = broker
+    cfg["charges"] = dict({k: v for k, v in BROKERS[broker].items() if k.startswith("brokerage")}, **cfg["charges"])
+    for k in ("pause_after_losses", "max_weekly_loss_pct", "max_monthly_loss_pct", "daily_goal_inr", "charges_warn_pct",
+              "max_one_stock_pct", "max_one_sector_pct", "max_total_risk_pct"):
+        if cfg.get(k) and (num(cfg[k]) is None or num(cfg[k]) < 0):
+            raise ToolError("%s in %s must be a number, or 0 to switch it off" % (k, path))
     flat = parse_clock(cfg["flat_by"], "flat_by")
     if not OPEN < flat <= datetime.time(15, 10):
         raise ToolError("flat_by must be between 09:15 and 15:10: brokers square off F&O stocks around 3:10 PM")

@@ -8,7 +8,8 @@
 Every order: format, symbol (NSE cash stocks only, no F&O), product, tick size, short sales.
 Entries also: blocked list, order size, position cap, cash (no leverage), stop required, max loss with
 charges, reward:risk after charges, daily loss, trades a day, entry window and market hours, circuit
-limits, duplicates, daily order limit. An EXIT (selling what you hold) is never blocked by those: they
+limits, duplicates, daily order limit, and the loss pauses: 3 losses in a row, 5% of the budget in a week,
+10% in a month. An EXIT (selling what you hold) is never blocked by those: they
 become warnings, because getting out must always be possible.
 
 The entry is measured from the higher of the order price, the plan and a price under 15 minutes old.
@@ -56,6 +57,41 @@ def window(now, cfg):
     return None
 
 
+def finished(book, state, cfg, now):
+    """[(closed at, rupees)] of this account's finished trades, oldest first. A trade still open tells us nothing yet."""
+    if cfg["paper"]:
+        rows = [(t.get("exit_at"), t.get("pnl")) for t in (book or {}).get("trades", []) if t.get("status") == "closed"]
+    else:
+        rows = [(r.get("at"), r.get("pnl")) for r in (state or {}).get("orders", []) if r.get("status") == "filled" and nse.same_account(r, cfg)]
+    rows = [(nse.parse_stamp(at), nse.num(pnl)) for at, pnl in rows]
+    return sorted((at, pnl) for at, pnl in rows if at and pnl is not None and at <= now)
+
+
+def next_session(day, cfg):
+    day += datetime.timedelta(days=1)
+    while not nse.trading_day(day, cfg)[0]:
+        day += datetime.timedelta(days=1)
+    return day
+
+
+def loss_pause(done, cfg, now):
+    """Why new entries are paused after losses, or None. Selling what you hold is never paused."""
+    today, budget, n = now.date(), float(cfg["budget"]), int(nse.num(cfg.get("pause_after_losses")) or 0)
+    monday = today - datetime.timedelta(days=today.weekday())
+    for key, name, first, until in (("max_weekly_loss_pct", "this week", monday, "Monday"), ("max_monthly_loss_pct", "this month", today.replace(day=1), "next month")):
+        limit, lost = budget * (nse.num(cfg.get(key)) or 0) / 100, -sum(p for at, p in done if at.date() >= first)
+        if limit and lost >= limit:
+            return "pause: you lost %s %s, your limit is %s (%g%% of %s). No new trades until %s" % (inr(lost), name, inr(limit), cfg[key], inr(budget), until)
+    row = 0
+    for at, pnl in done if n else []:
+        row = row + 1 if pnl < 0 else 0
+        if row == n:
+            row, back = 0, next_session(at.date(), cfg)          # a pause used up starts a new count
+            if at.date() <= today <= back:
+                return "pause: %d losses in a row, the last on %s. No new trades that day or the next trading day (%s)" % (n, at.date(), back)
+    return None
+
+
 def proof_missing(book, cfg):
     """Why real money is not allowed yet, or None. The paper record has to exist and to be in profit after charges."""
     if cfg["paper"] or cfg.get("live_without_proof") is True:
@@ -68,7 +104,7 @@ def proof_missing(book, cfg):
             % (nse.PROOF_TRADES, len(done), inr(net)))
 
 
-def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=None, book=None):
+def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=None, book=None, events=None):
     today = now.date().isoformat()
     done = placed_today(state, today, cfg)
     entries = [r for r in done if r.get("kind") == "entry"]
@@ -77,6 +113,7 @@ def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=No
     cash = nse.num((portfolio or {}).get("cash"))
     cash = budget if cash is None else cash
     win, results, n_entries, seen = window(now, cfg), [], len(entries), set()
+    pause = loss_pause(finished(book, state, cfg, now), cfg, now)
     for i, o in enumerate(orders, 1):
         bad, entry_only, warn, info = [], [], [], []
         sym, side = str(o.get("symbol") or "").upper(), str(o.get("side") or "").upper()
@@ -160,6 +197,9 @@ def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=No
                 entry_only.append("trades: %d entries today, your limit is %d" % (n_entries, cfg["max_trades_per_day"]))
             if win:
                 entry_only.append(win)
+            if pause:
+                entry_only.append(pause)
+            warn += ["event: %s today" % e["what"] for e in (events or {}).get("events", []) if e.get("symbol") == sym and e.get("date") == today]
             if proof_missing(book, cfg):
                 entry_only.append(proof_missing(book, cfg))
             u = (universe or {}).get(sym)
@@ -195,6 +235,9 @@ def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=No
         top.append("LIVE account (\"paper\": false): these orders use real money")
     if nse.calendar_note(now.date()):
         top.append(nse.calendar_note(now.date()))
+    if today in nse.MARKET_EVENTS:
+        at, what, _ = nse.MARKET_EVENTS[today]
+        top.append("%s%s: prices can jump past a stop" % (what, " at " + at if at else ""))
     return {"date": today, "checked_at": nse.stamp(now), "paper": bool(cfg["paper"]), "results": results, "warnings": top,
             "blocked": sum(r["verdict"] == "BLOCK" for r in results)}
 
@@ -217,6 +260,7 @@ def main(argv=None):
     ap.add_argument("--state", default="nse/state/broker.json")
     ap.add_argument("--universe", default="nse/universe.txt")
     ap.add_argument("--paper-file", default="nse/state/paper.json")
+    ap.add_argument("--events", default="nse/events.json")
     ap.add_argument("--out", default="nse/state/risk.json")
     ap.add_argument("--now")
     ap.add_argument("--no-write", action="store_true")
@@ -229,7 +273,7 @@ def main(argv=None):
     cfg = nse.load_config(a.config)
     res = check(orders, cfg, nse.parse_now(a.now), nse.read_json(nse.portfolio_file(cfg, a.portfolio), "portfolio", False),
                 nse.read_json(a.prices, "prices", False), nse.read_json(a.state, "state", False), nse.load_universe(a.universe),
-                nse.read_json(a.paper_file, "paper book", False))
+                nse.read_json(a.paper_file, "paper book", False), nse.read_json(a.events, "events", False))
     if not a.no_write:
         nse.write_json(a.out, res)
     print(json.dumps(res, indent=2, ensure_ascii=False) if a.json else "\n".join(report(res)))

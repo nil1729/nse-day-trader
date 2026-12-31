@@ -145,7 +145,7 @@ def one_day(store, day, note):
             "nifty_pct": store.nifty_move(day), "version": nse.VERSION}
 
 
-def table(journal, start):
+def table(journal, start, goal=1000):
     rows = ["| Day | Trades | Won | Charges | Profit or loss | Account | Nifty that day |", "|---|---|---|---|---|---|---|"]
     for j in journal:
         rows.append("| %s | %d | %d | %s | %s%s | %s | %s |" % (
@@ -159,7 +159,8 @@ def table(journal, start):
     rows += ["", "%d days: %s%s in total, %s a day on average. %d of %d trades made money. Charges %s." % (
         len(net), "+" if sum(net) > 0 else "", nse.inr(sum(net), False), nse.inr(sum(net) / len(net), False), sum(t["pnl"] > 0 for t in all_t), len(all_t),
         nse.inr(sum(j["charges"] for j in journal), False)),
-        "Days that made ₹2,000 or more: %d. Days that lost money: %d. Worst day %s." % (sum(n >= 2000 for n in net), sum(n < 0 for n in net), nse.inr(min(net), False)),
+        "%sDays that lost money: %d. Worst day %s." % ("Days that made %s or more: %d. " % (nse.inr(goal, False), sum(n >= goal for n in net)) if goal else "",
+                                                       sum(n < 0 for n in net), nse.inr(min(net), False)),
         "The same %s left in Nifty over these days: %s%s, before costs." % (nse.inr(start, False), "+" if hold > 1 else "", nse.inr(start * (hold - 1), False))]
     return "\n".join(rows)
 
@@ -191,7 +192,7 @@ def main(argv=None):
         nse.write_json("journal.json", {"days": journal})
         for p in problems:
             print("PROBLEM %s: %s" % (day, p))
-    text = table(journal, float(nse.load_config()["budget"]))
+    text = table(journal, float(nse.load_config()["budget"]), nse.num(nse.load_config()["daily_goal_inr"]))
     nse.write_text("journal.md", text + "\n")
     print(text)
     return 0

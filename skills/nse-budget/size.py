@@ -5,6 +5,7 @@
     python3 size.py --write               # write one proposed order to nse/orders.json
     python3 size.py --limit 1224          # another limit price
     python3 size.py --market --write      # a market order (Indian brokers add price protection)
+    python3 size.py --brokers             # what the same trade costs at each broker
     python3 size.py --weights RELIANCE=40,TCS=35,SBIN=25   # split a budget across a list (needs prices)
 
 shares = the smallest of
@@ -82,12 +83,34 @@ def size_trade(plan, cfg, today, budget=None, limit=None, price=None, cash=None,
                         if bound == "max loss" else "one share at %s is over your %s limit" % (inr(ref, True), bound))
         return s
     s.update(nse.net_numbers(ref, stop, target, qty, cfg))
+    s["warning"] = heavy(s, cfg)
     if s["value"] < cfg["min_order_inr"]:
         s["refusal"] = "%s is under your %s minimum order" % (inr(s["value"]), inr(cfg["min_order_inr"]))
     elif s["net_reward_risk"] < cfg["min_reward_risk"]:
         s["refusal"] = ("reward:risk is %.2f after charges (you would lose %s or make %s), under your minimum %g"
                         % (s["net_reward_risk"], inr(s["max_loss"]), inr(s["net_gain"]), cfg["min_reward_risk"]))
     return s
+
+
+def heavy(s, cfg):
+    """A warning when charges eat too much of a small trade, or None."""
+    share, limit = s.get("cost_pct_of_risk"), nse.num(cfg.get("charges_warn_pct"))
+    if not limit or share is None or share < limit:
+        return None
+    pct = 100.0 * s["charges_at_stop"] / s["value"]
+    text = ("SMALL TRADE: charges are %s, which is %.0f%% on top of the %s you risk on the price (%.2f%% of the trade). The share has to rise %s just to "
+            "pay them." % (inr(s["charges_at_stop"], True), share, inr(s["price_risk"], True), pct, inr(s["charges_at_stop"] / s["qty"], True)))
+    least = nse.num((cfg.get("charges") or {}).get("brokerage_min")) or 0
+    if least and s["value"] * cfg["charges"]["brokerage_pct"] / 100 < least:
+        text += " Your broker takes at least %s an order, so smaller orders cost even more." % inr(least)
+    return text
+
+
+def broker_table(s, cfg):
+    rows = sorted((nse.charges(s["value"], s["qty"] * s["stop"], b)["total"], n) for n, b in nse.BROKERS.items())
+    out = ["The same %d shares (%s), bought and stopped out, at each broker:" % (s["qty"], inr(s["value"]))]
+    out += ["  %-10s %9s  %.2f%% of the trade%s" % (n, inr(c, True), 100 * c / s["value"], "   <- your config" if n == cfg["broker"] else "") for c, n in rows]
+    return out + ["Published resident rates, checked 1 January 2027. Your contract note has the last word."]
 
 
 def order_of(s, plan):
@@ -105,9 +128,10 @@ def report(s, notes):
     for l in s["limits"]:
         out.append("  %-13s %6d shares  %s%s" % (l["name"], l["shares"], l["how"], "   <- decides" if l["name"] == s["bound_by"] else ""))
     out.append("")
+    warn = [s["warning"], ""] if s.get("warning") else []
     if s["refusal"]:
-        return out + ["No order: %s." % s["refusal"]]
-    return out + ["Size: %d shares = %s." % (s["qty"], inr(s["value"], True)),
+        return out + warn + ["No order: %s." % s["refusal"]]
+    return out + warn + ["Size: %d shares = %s." % (s["qty"], inr(s["value"], True)),
                   "  If the stop fills:   -%s (%s price + %s charges)" % (inr(s["max_loss"], True), inr(s["price_risk"], True), inr(s["charges_at_stop"], True)),
                   "  If the target fills: +%s after %s charges" % (inr(s["net_gain"], True), inr(s["charges_at_target"], True)),
                   "  Reward:risk after charges %.2f; it has to win about %.0f%% of the time to break even." % (s["net_reward_risk"], s["breakeven_win_pct"]),
@@ -175,6 +199,7 @@ def main(argv=None):
     g.add_argument("--limit", type=float)
     g.add_argument("--market", action="store_true")
     ap.add_argument("--weights")
+    ap.add_argument("--brokers", action="store_true", help="compare the charges at each broker")
     ap.add_argument("--now")
     ap.add_argument("--write", nargs="?", const="nse/orders.json")
     ap.add_argument("--json", action="store_true")
@@ -197,6 +222,8 @@ def main(argv=None):
         nse.write_json(a.write, {"created_by": "nse-budget", "created_at": nse.stamp(now), "status": "proposed",
                                  "paper": bool(cfg["paper"]), "orders": [order]})
     print(json.dumps({"sizing": s, "order": order}, indent=2, ensure_ascii=False) if a.json else "\n".join(report(s, notes)))
+    if a.brokers and s.get("value") and not a.json:
+        print("\n" + "\n".join(broker_table(s, cfg)))
     if order and a.write and not a.json:
         print("Wrote 1 proposed order to %s." % a.write)
     return 0 if order else 1
