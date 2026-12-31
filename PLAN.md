@@ -10,6 +10,8 @@ plans to start with) instead of ₹1,00,000, and account C was added. Nothing be
 - **Account A, intraday:** the opening-range breakout with the pack's default settings, run by `run_day.py`. It scans the F&O stocks every 5
   minutes, takes the most traded stock that broke out on that bar, up to 3 trades a day, and is out by 3:05 PM.
 - **Account B, swing:** market-lab's own paper log. It writes each signal down before the next market open and follows it.
+  Its log uses ₹10 lakh in 10 slots, which is fixed in market-lab, so it is compared in percent. With ₹10,000 some of its stocks cost more
+  than a whole slot and could not be bought.
 - **Account C, hold:** on 1 January at the open, half in NIFTYBEES and half in GOLDBEES, then left alone. Chosen after seeing 2023 to 2026
   results, so it is a comparison, not proof.
 - **Yardstick:** the same money left in the Nifty.
