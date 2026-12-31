@@ -56,7 +56,19 @@ def window(now, cfg):
     return None
 
 
-def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=None):
+def proof_missing(book, cfg):
+    """Why real money is not allowed yet, or None. The paper record has to exist and to be in profit after charges."""
+    if cfg["paper"] or cfg.get("live_without_proof") is True:
+        return None
+    done = [t for t in (book or {}).get("trades", []) if t.get("status") == "closed"]
+    net = sum(nse.num(t.get("pnl")) or 0 for t in done)
+    if len(done) >= nse.PROOF_TRADES and net > 0:
+        return None
+    return ("proof: real money needs %d finished paper trades that made a profit after charges; you have %d, net %s. Keep paper trading"
+            % (nse.PROOF_TRADES, len(done), inr(net)))
+
+
+def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=None, book=None):
     today = now.date().isoformat()
     done = placed_today(state, today, cfg)
     entries = [r for r in done if r.get("kind") == "entry"]
@@ -148,6 +160,8 @@ def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=No
                 entry_only.append("trades: %d entries today, your limit is %d" % (n_entries, cfg["max_trades_per_day"]))
             if win:
                 entry_only.append(win)
+            if proof_missing(book, cfg):
+                entry_only.append(proof_missing(book, cfg))
             u = (universe or {}).get(sym)
             prev = nse.num((((prices or {}).get("detail") or {}).get(sym) or {}).get("prev_close"))
             if universe and u is None:
@@ -202,6 +216,7 @@ def main(argv=None):
     ap.add_argument("--prices", default="nse/prices.json")
     ap.add_argument("--state", default="nse/state/broker.json")
     ap.add_argument("--universe", default="nse/universe.txt")
+    ap.add_argument("--paper-file", default="nse/state/paper.json")
     ap.add_argument("--out", default="nse/state/risk.json")
     ap.add_argument("--now")
     ap.add_argument("--no-write", action="store_true")
@@ -213,7 +228,8 @@ def main(argv=None):
         raise ToolError("no orders in %s" % a.orders)
     cfg = nse.load_config(a.config)
     res = check(orders, cfg, nse.parse_now(a.now), nse.read_json(nse.portfolio_file(cfg, a.portfolio), "portfolio", False),
-                nse.read_json(a.prices, "prices", False), nse.read_json(a.state, "state", False), nse.load_universe(a.universe))
+                nse.read_json(a.prices, "prices", False), nse.read_json(a.state, "state", False), nse.load_universe(a.universe),
+                nse.read_json(a.paper_file, "paper book", False))
     if not a.no_write:
         nse.write_json(a.out, res)
     print(json.dumps(res, indent=2, ensure_ascii=False) if a.json else "\n".join(report(res)))

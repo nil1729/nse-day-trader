@@ -128,6 +128,7 @@ Copy `skills/nse-budget/config.example.json` to `nse/config.json` in your workin
 | `charges` | `{}` | Your broker's rates, if not ₹20 or 0.03% an order |
 | `extra_holidays` | `{}` | Sudden NSE holidays, `{"YYYY-MM-DD": "reason"}` |
 | `paper` | true | Paper account |
+| `live_without_proof` | false | Real money stays blocked until 50 finished paper trades show a profit after charges |
 
 ## How it works
 
@@ -151,22 +152,36 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
 
 ## Does the strategy work?
 
-Nobody has shown that it does. Test it yourself before risking money:
+**No.** The opening-range breakout loses money after charges. Tested on real 5-minute bars, 5 October to 31 December 2026:
+
+| Stocks | Trades | Won | Average after charges and slippage | Entering at random |
+| --- | --- | --- | --- | --- |
+| 100 | 3,203 | 36% | **−0.30R** | −0.13R |
+| 123 others | 3,941 | 36% | **−0.31R** | −0.17R |
+
+R is the amount risked on a trade. Before charges the average is about zero; charges and slippage of 0.2% a trade are the loss. Eight other
+intraday ideas (gaps, morning leaders and losers, afternoon momentum and more) were also tried. Each one lost money in December, on days
+that were not used to pick them.
+
+So use the pack to learn, on paper. The risk manager blocks real money until your own paper record has 50 finished trades and a profit.
+Repeat the test on your computer:
 
 ```bash
 python3 skills/nse-scanner/scan.py universe
 python3 skills/nse-timemachine/timemachine.py backtest --limit 100
 ```
 
-This runs the opening-range rule on 100 random Nifty 500 stocks over about 60 days, takes off charges and slippage, and compares it with
-entering at random on the same days. The verdict is `IT LOSES`, `NO EDGE SHOWN`, `TOO LITTLE DATA` or `POSITIVE SO FAR`. Even the last one
-only earns the rule a long run on paper.
+## Ten-day paper test
+
+`paper/run_day.py` runs a finished day through the real scanner, entry, exit, budget, risk and broker tools, bar by bar, and adds the
+day's profit or loss to a journal. The rules were fixed before the first day: see [`paper/PLAN.md`](paper/PLAN.md).
 
 ## Data sources
 
 | Source | Used for |
 | --- | --- |
 | Yahoo Finance (`.NS` symbols) | Candles, quotes, quarterly results |
+| [market-lab](https://github.com/heysanjeevv/market-lab) MCP server (optional) | Saved candles, scans, trading rules and filings when the sites above cannot be reached |
 | `nsearchives.nseindia.com` | Security list, Nifty 500, announcements, insider filings, bulk and block deals |
 
 Both are public and free. Yahoo's endpoints are unofficial, can lag and can change. If the NSE refuses a scripted download, save the
@@ -180,6 +195,7 @@ A real order needs all of these, every time:
 2. You typed an explicit `yes` for that one order. "ok", "sure" and "yes to all" are refused.
 3. You approved the broker connector's own permission card in Claude.
 4. You set `"paper": false` yourself.
+5. Your paper record has 50 finished trades with a profit after charges.
 
 `ticket.py` never talks to a broker. For live trading it prints the fields for a Dhan Super Order (entry, target and stop-loss
 together), which goes through Dhan's own connector. **That live path has not been tested with a real order.** Set every order tool
@@ -209,6 +225,7 @@ The tests run offline. `tests/mutate.py` breaks the code on purpose and reports 
 skills/nse-*/SKILL.md    instructions Claude follows
 skills/nse-*/*.py        the tool for that skill
 skills/nse-*/nse.py      shared engine: calendar, ticks, charges, data readers
+paper/                   ten-day paper test: plan, runner, daily data step
 tests/                   test suite and fixtures
 ```
 

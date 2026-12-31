@@ -27,6 +27,8 @@ a stock 3% or more from yesterday's close. State is kept in `nse/state/news.json
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+When the feed is unreachable or INCOMPLETE and the market-lab connector is available, use its `announcements` tool. Read what an
+"order" is before calling it good news: an order from a tax office is a demand.
 
 ## Steps
 

@@ -177,6 +177,8 @@ def cmd_show(d):
         if o.get("why"):
             print("  why: " + o["why"])
         print("  " + label)
+        if o["side"] == "BUY" and (o.get("plan") or {}).get("setup") == "orb":
+            print("  record: " + nse.ORB_RESULT)
         for w in (r or {}).get("warnings", []):
             print("  note: " + w)
         if not d.cfg["paper"]:

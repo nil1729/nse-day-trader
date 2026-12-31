@@ -18,5 +18,6 @@
   "paper": true,
   "blocked": [],
   "charges": {},
-  "extra_holidays": {}
+  "extra_holidays": {},
+  "live_without_proof": false
 }

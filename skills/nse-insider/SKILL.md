@@ -34,6 +34,7 @@ python3 "${CLAUDE_SKILL_DIR}/insider.py" read FILE_OR_LINK          # one filing
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+The market-lab connector, when available, has `insider_trades` and `bulk_deals` with older dates. Pass on their warnings word for word.
 
 ## Steps
 
