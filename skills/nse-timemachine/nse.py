@@ -26,16 +26,16 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 UA = "Mozilla/5.0 (compatible; nse-day-trader/%s)" % VERSION
 PAUSE, BACKOFF = 0.4, 5.0
 IST = datetime.timedelta(hours=5, minutes=30)
 EPOCH = datetime.datetime(1970, 1, 1)
 OPEN = datetime.time(9, 15)
-CLOSE = datetime.time(15, 15)          # end of continuous trading this pack plans for
-MARKET_CLOSE = datetime.time(15, 30)   # stocks without F&O contracts
-AUCTION_END = datetime.time(15, 35)    # closing auction for stocks with F&O contracts
-DAILY_DONE = datetime.time(15, 45)     # today's daily bar is trusted after this
+CLOSE = datetime.time(15, 15)          # the pack plans no trade beyond this: brokers square off intraday positions around here
+MARKET_CLOSE = datetime.time(15, 30)   # end of continuous trading for every stock since 7 December 2026
+AUCTION_END = datetime.time(15, 40)    # closing auction for stocks with F&O contracts, from 3:30 PM
+DAILY_DONE = datetime.time(15, 50)     # today's daily bar is trusted after this
 BAR = 5                                # minutes
 SESSION_BARS = 72                      # 9:15 to 3:15 in 5-minute bars
 FRESH_MINUTES = 15
