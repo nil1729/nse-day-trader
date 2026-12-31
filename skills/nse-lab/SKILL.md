@@ -4,10 +4,10 @@ description: >-
   Strategy Tester for NSE stocks. Tests a buying rule on years of daily prices with next-day
   entry, stops, targets, your broker's charges and slippage, then says PASS or FAIL after six
   checks: enough trades, profit after charges, better than the average stock, not luck, both
-  halves agree, and better than random days. Built-in rules or your own in plain words like
-  close > sma(200) and rsi(14) < 40. Use when the user says backtest this strategy, does this
-  rule work, test my idea, does RSI work on Indian stocks, or before anyone trades a rule from a
-  video or a tip.
+  halves agree, and better than random days. Built-in rules or your own in plain words, like a
+  close above the 200-day average with a low RSI. Use when the user says backtest this strategy,
+  does this rule work, test my idea, does RSI work on Indian stocks, or before anyone trades a
+  rule from a video or a tip.
 argument-hint: "[rule or built-in name]"
 ---
 

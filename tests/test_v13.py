@@ -215,6 +215,10 @@ class Lab(Folder):
 
 
 class Honest(unittest.TestCase):
+    def test_descriptions_can_be_uploaded(self):
+        for f in sorted(os.listdir(os.path.join(ROOT, "skills"))):
+            head = nse.read_text(os.path.join(ROOT, "skills", f, "SKILL.md")).split("---")[1]; d = " ".join(head.split("description: >-")[1].split("argument-hint")[0].split())
+            self.assertIn("name: %s\n" % f, head); self.assertLess(len(d), 1024, f); self.assertNotRegex(d, "[<>]", f)
     def test_time_machine_says_it_first(self):
         self.assertIn("did NOT help", nse.TM_RECORD); src = nse.read_text(os.path.join(ROOT, "skills", "nse-timemachine", "timemachine.py")); self.assertIn("out = [nse.TM_RECORD", src); self.assertIn("did not help pick better trades", nse.read_text(os.path.join(ROOT, "skills", "nse-timemachine", "SKILL.md")))
     def test_daily_goal(self):
