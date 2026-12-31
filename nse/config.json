@@ -1,1 +1,9 @@
-{"budget":10000,"max_order_inr":8000,"max_loss_per_trade_inr":100,"max_daily_loss_inr":300}
+{
+  "budget": 10000,
+  "max_order_inr": 8000,
+  "max_loss_per_trade_inr": 100,
+  "max_daily_loss_inr": 300,
+  "pause_after_losses": 0,
+  "max_weekly_loss_pct": 0,
+  "max_monthly_loss_pct": 0
+}
