@@ -139,8 +139,9 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
                               timemachine.json
 ```
 
-- **The day ends at 3:15 PM.** Since 3 August 2026, stocks with F&O contracts leave continuous trading at 3:15 PM for a closing
-  auction, and brokers square off intraday positions shortly before. The pack uses 3:15 PM for every stock.
+- **The day ends at 3:15 PM for this pack.** Since 7 December 2026 the NSE trades every stock to 3:30 PM, then holds a closing auction to
+  3:40 PM for stocks with F&O contracts. (From 3 August to 4 December those stocks stopped at 3:15 PM.) Brokers square off intraday
+  positions well before the close, so the pack plans nothing after 3:15 PM and is flat by 3:05 PM.
 - **Charges are in every number.** Brokerage, STT, exchange and SEBI fees, stamp duty and GST. The defaults were checked on
   31 December 2026 and can be changed in the config.
 - **The Time Machine** draws each 5-minute bar from the stock's own bars at the same time of day over about 60 days. A bar that touches

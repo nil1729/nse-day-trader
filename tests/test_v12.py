@@ -112,6 +112,13 @@ class Ingest(unittest.TestCase):
             few = {k: day[k] for k in ("NIFTY", "S001", "S002")}; self.assertRaises(nse.ToolError, ingest.add, d, *ingest.unpack(self.pack("2027-01-04", few)))
         self.assertRaises(nse.ToolError, ingest.unpack, "nothing here")
 
+    def test_hours_since_7_december_2026(self):
+        spec = importlib.util.spec_from_file_location("al", os.path.join(ROOT, "skills", "nse-alerts", "alerts.py"))
+        al = importlib.util.module_from_spec(spec); spec.loader.exec_module(al)
+        got = {t: al.market_status(nse.parse_now("2027-01-01 " + t)) for t in ("10:00", "15:20", "15:31")}
+        self.assertEqual([got[t]["state"] for t in sorted(got)], ["open", "closing", "closed"]); self.assertIn("3:30 PM", got["15:20"]["text"])
+        self.assertEqual((nse.CLOSE, nse.MARKET_CLOSE, nse.AUCTION_END), (datetime.time(15, 15), datetime.time(15, 30), datetime.time(15, 40)))
+
 
 if __name__ == "__main__":
     unittest.main()

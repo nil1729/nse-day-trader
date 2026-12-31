@@ -38,7 +38,7 @@ Exit code 0 = found something, 1 = nothing found or could not run (the reason is
 | `oversold` / `oversold_bounce` | RSI 14 under 30 / was under 30 yesterday and closed up |
 
 `universe` keeps EQ-series stocks and drops BE/BZ (trade-to-trade, no intraday), 2% and 5% price bands, and anything with an
-NSE surveillance remark (GSM, ASM, ESM). A blank band in the file means "No Band": an F&O stock, which stops trading at 3:15 PM.
+NSE surveillance remark (GSM, ASM, ESM). A blank band in the file means "No Band": an F&O stock.
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.

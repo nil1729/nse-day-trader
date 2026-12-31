@@ -3,7 +3,7 @@ name: nse-alerts
 description: >-
   Price Alerts for NSE stocks. Rings when a price, a stop, a target, a percent move, the opening
   bell or your flat-by time hits, once each. Turns a trade plan into three alerts in one go,
-  fetches free quotes, and knows NSE hours, the 2026 and 2027 holidays and the 3:15 PM closing
+  fetches free quotes, and knows NSE hours, the 2026 and 2027 holidays and the 3:30 PM closing
   auction. Use when the user says alert me when, tell me if RELIANCE hits 1250, watch my stop,
   remind me to square off, is the Indian market open, when is the next NSE holiday, or get me a
   price for an NSE stock.
@@ -24,7 +24,7 @@ python3 "${CLAUDE_SKILL_DIR}/alerts.py" check                       # exit 0 = s
 python3 "${CLAUDE_SKILL_DIR}/alerts.py" list                        # reset ID, remove ID
 ```
 
-NSE hours: 9:15 AM to 3:30 PM, but F&O stocks stop continuous trading at 3:15 PM for the closing auction. The Muhurat session is not
+NSE hours since 7 December 2026: 9:15 AM to 3:30 PM, then a closing auction to 3:40 PM for F&O stocks. The Muhurat session is not
 in the calendar. For a sudden holiday, add it to `extra_holidays` in `nse/config.json`.
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.

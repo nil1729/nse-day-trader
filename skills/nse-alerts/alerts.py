@@ -30,9 +30,9 @@ def market_status(now, cfg=None):
     elif t < nse.OPEN:
         state, text = "pre-open", "pre-open auction, trading starts 9:15 AM"
     elif t < nse.CLOSE:
-        state, text = "open", "regular trading; F&O stocks stop at 3:15 PM"
+        state, text = "open", "regular trading to 3:30 PM; plan to be out of intraday trades by 3:05 PM"
     elif t < nse.MARKET_CLOSE:
-        state, text = "closing", "F&O stocks are in the closing auction; other stocks trade to 3:30 PM"
+        state, text = "closing", "trading runs to 3:30 PM, but brokers are squaring off intraday positions"
     else:
         state, text = "closed", "after the close"
     today_next = ok and t < nse.OPEN
