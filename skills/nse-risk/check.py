@@ -37,8 +37,9 @@ def held(portfolio, sym):
     return sum(nse.num(p.get("qty")) or 0 for p in (portfolio or {}).get("positions", []) if p.get("symbol") == sym)
 
 
-def placed_today(state, today):
-    return [r for r in (state or {}).get("orders", []) if r.get("status") == "placed" and r.get("date") == today]
+def placed_today(state, today, cfg):
+    return [r for r in (state or {}).get("orders", []) if r.get("status") == "placed" and r.get("date") == today
+            and nse.same_account(r, cfg)]
 
 
 def window(now, cfg):
@@ -57,7 +58,7 @@ def window(now, cfg):
 
 def check(orders, cfg, now, portfolio=None, prices=None, state=None, universe=None):
     today = now.date().isoformat()
-    done = placed_today(state, today)
+    done = placed_today(state, today, cfg)
     entries = [r for r in done if r.get("kind") == "entry"]
     at_risk = sum(nse.num(r.get("max_loss")) or 0 for r in entries)
     budget = float(cfg["budget"])
@@ -193,7 +194,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="Risk Manager for NSE (nse-risk).")
     ap.add_argument("--orders", default="nse/orders.json")
     ap.add_argument("--config", default="nse/config.json")
-    ap.add_argument("--portfolio", default="nse/portfolio.json")
+    ap.add_argument("--portfolio", help="default: the paper or live file your config points to")
     ap.add_argument("--prices", default="nse/prices.json")
     ap.add_argument("--state", default="nse/state/broker.json")
     ap.add_argument("--universe", default="nse/universe.txt")
@@ -206,7 +207,8 @@ def main(argv=None):
     orders = doc.get("orders") if isinstance(doc, dict) else doc
     if not orders:
         raise ToolError("no orders in %s" % a.orders)
-    res = check(orders, nse.load_config(a.config), nse.parse_now(a.now), nse.read_json(a.portfolio, "portfolio", False),
+    cfg = nse.load_config(a.config)
+    res = check(orders, cfg, nse.parse_now(a.now), nse.read_json(nse.portfolio_file(cfg, a.portfolio), "portfolio", False),
                 nse.read_json(a.prices, "prices", False), nse.read_json(a.state, "state", False), nse.load_universe(a.universe))
     if not a.no_write:
         nse.write_json(a.out, res)

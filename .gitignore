@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# NSE Day Trader: your own trades, rules and state
+/nse/
+
+# secrets and local files
+.env.*
+*.pem
+*.key
+.DS_Store
+*.plugin

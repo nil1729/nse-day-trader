@@ -18,6 +18,7 @@ Asks one question before any money is at risk: if today behaves like this stock'
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --write            # nse/plan.json, 10,000 replays to the flat-by time, seed 19
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --until 14:30 --seed 7
 python3 "${CLAUDE_SKILL_DIR}/timemachine.py" chart                  # text fan chart of the saved run
+python3 "${CLAUDE_SKILL_DIR}/timemachine.py" backtest --limit 100   # the rule on 100 random stocks from nse/universe.txt
 ```
 
 It keeps full sessions only (72 bars, 9:15 to 3:15), draws each bar from the same time of day in the past, and counts a bar that
@@ -29,6 +30,13 @@ is close to break-even, 5 to 15 leans, more is strong.
 
 `${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
+
+## Backtest: is the rule itself any good?
+
+`run` asks about one trade. `backtest` asks whether the opening-range rule pays at all, over many stocks and about 60 days, after
+charges and slippage. It prints the 95% range of the average result, both halves of the period, and what random entries on the same
+days would have made. Repeat its verdict exactly as printed. Never tune stops or targets until the verdict looks good: each extra
+setting tried makes a lucky answer more likely, so tell the user how many were tried.
 
 ## Steps
 

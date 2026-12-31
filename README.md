@@ -14,7 +14,7 @@ against your limits, and paper trade it on real candles.
 ## Contents
 
 [The skills](#the-skills) · [Install](#install) · [Quick start](#quick-start) · [Try it offline](#try-it-offline) ·
-[A real example](#a-real-example) · [Your rules](#your-rules) · [How it works](#how-it-works) · [Data sources](#data-sources) ·
+[A real example](#a-real-example) · [Your rules](#your-rules) · [How it works](#how-it-works) · [Does it work?](#does-the-strategy-work) · [Data sources](#data-sources) ·
 [Safety](#safety) · [Limits](#known-limits) · [Development](#development) · [Credits](#credits)
 
 ## The skills
@@ -38,15 +38,15 @@ against your limits, and paper trade it on real candles.
 ### Claude Code, as skills
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/nse-day-trader.git
+git clone https://github.com/riki-nitdgp/nse-day-trader-skill.git
 mkdir -p ~/.claude/skills
-cp -r nse-day-trader/skills/nse-* ~/.claude/skills/
+cp -r nse-day-trader-skill/skills/nse-* ~/.claude/skills/
 ```
 
 ### Claude Code, as a plugin
 
 ```
-/plugin marketplace add YOUR-USERNAME/nse-day-trader
+/plugin marketplace add riki-nitdgp/nse-day-trader-skill
 /plugin install nse-day-trader@nse-day-trader
 ```
 
@@ -145,7 +145,22 @@ scanner → news → entry → exit → timemachine → budget → risk → brok
 - **The Time Machine** draws each 5-minute bar from the stock's own bars at the same time of day over about 60 days. A bar that touches
   both sides counts as the stop. Same data and same seed give the same numbers. It is a simulation, not a prediction.
 - **Paper fills are strict.** A limit order fills only if a later bar trades at the price. There is no fill on hope.
+- **Paper and live never mix.** Each has its own portfolio file, trade count and daily loss.
+- **A yes lasts 5 minutes.** After that the order has to be checked and approved again.
 - **Orders carry a fingerprint.** Change anything after the risk check and the order has to be checked again.
+
+## Does the strategy work?
+
+Nobody has shown that it does. Test it yourself before risking money:
+
+```bash
+python3 skills/nse-scanner/scan.py universe
+python3 skills/nse-timemachine/timemachine.py backtest --limit 100
+```
+
+This runs the opening-range rule on 100 random Nifty 500 stocks over about 60 days, takes off charges and slippage, and compares it with
+entering at random on the same days. The verdict is `IT LOSES`, `NO EDGE SHOWN`, `TOO LITTLE DATA` or `POSITIVE SO FAR`. Even the last one
+only earns the rule a long run on paper.
 
 ## Data sources
 
@@ -187,7 +202,7 @@ rules, out of git.
 python3 -m unittest discover -s tests
 ```
 
-The 49 tests run offline.
+The tests run offline. `tests/mutate.py` breaks the code on purpose and reports how many breaks the tests catch.
 
 ```
 .claude-plugin/          plugin and marketplace manifests

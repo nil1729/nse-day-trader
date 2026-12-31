@@ -108,8 +108,8 @@ def rules_from_plan(p):
             {"id": base + "-flat", "type": "time", "symbol": p["symbol"], "at": p["flat_by"], "label": "Flat by close", "date": p["date"]}]
 
 
-def mine(a):
-    syms = [p["symbol"] for p in (nse.read_json("nse/portfolio.json", "portfolio", False) or {}).get("positions", [])]
+def mine(cfg):
+    syms = [p["symbol"] for p in (nse.read_json(nse.portfolio_file(cfg), "portfolio", False) or {}).get("positions", [])]
     plan = nse.read_json("nse/plan.json", "plan", False)
     syms += [plan["symbol"]] if plan else []
     syms += [h["symbol"] for h in (nse.read_json("nse/watchlist.json", "watchlist", False) or {}).get("hits", [])[:20]]
@@ -193,7 +193,7 @@ def main(argv=None):
             print("Note: %s." % nse.calendar_note(now.date()))
         return 0 if st["state"] == "open" else 1
     if a.cmd == "quote":
-        syms = [nse.clean_symbol(s) for s in a.symbols] or (mine(a) if a.mine else [])
+        syms = [nse.clean_symbol(s) for s in a.symbols] or (mine(cfg) if a.mine else [])
         if not syms:
             raise ToolError("name a symbol, or use --mine")
         qs, errors = quotes(syms, a.offline)

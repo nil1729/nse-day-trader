@@ -89,7 +89,7 @@ def watched(a):
         return [nse.clean_symbol(s) for s in a.symbols]
     out = [h["symbol"] for h in (nse.read_json(a.watchlist, "watchlist", False) or {}).get("hits", [])[:a.limit]]
     for path, get in (("nse/plan.json", lambda d: [d["symbol"]]),
-                      ("nse/portfolio.json", lambda d: [p["symbol"] for p in d.get("positions", [])])):
+                      (nse.portfolio_file(nse.load_config()), lambda d: [p["symbol"] for p in d.get("positions", [])])):
         d = nse.read_json(path, path, False)
         out = (get(d) if d else []) + out
     return list(dict.fromkeys(out))

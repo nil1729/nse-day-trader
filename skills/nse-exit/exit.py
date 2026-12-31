@@ -128,7 +128,7 @@ def cmd_plan(a):
         raise ToolError("the entry at %s is at or after your flat-by time %s" % (e["time"], nse.hm(flat)))
     # charges at the biggest position the rules allow, and at the size the max loss allows
     cap = min(cfg["budget"] * cfg["max_position_pct"] / 100.0, cfg["max_order_inr"])
-    qty = max(1, int(min(cap / c["entry"], cfg["max_loss_per_trade_inr"] / c["risk_per_share"])))
+    qty = max(1, int(min(cap / c["entry"], cfg["max_loss_per_trade_inr"] / c["risk_per_share"]) + 1e-9))
     net = nse.net_numbers(c["entry"], c["stop"], c["target"], qty, cfg)
     plan = dict({"created_by": "nse-exit", "symbol": e["symbol"], "side": "buy", "date": e["date"], "setup": e["setup"],
                  "entry_time": e.get("time"), "entry_bar": e.get("bar_index"), "interval": e.get("interval", "5m"),
