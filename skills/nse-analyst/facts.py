@@ -54,11 +54,13 @@ def parse(text, sym):
 
 
 def back(d, quarters):
-    """The quarter end this many quarters earlier."""
+    """The quarter end this many quarters earlier (later when negative)."""
     y, m, _ = map(int, d.split("-"))
     m -= 3 * quarters
     while m <= 0:
         y, m = y - 1, m + 12
+    while m > 12:
+        y, m = y + 1, m - 12
     last = (datetime.date(y + (m == 12), m % 12 + 1, 1) - datetime.timedelta(days=1)).day
     return "%04d-%02d-%02d" % (y, m, last)
 
@@ -73,7 +75,19 @@ def quarter_name(d):
     return "Q%d FY%02d" % ({6: 1, 9: 2, 12: 3, 3: 4}.get(m, 0), fy % 100)
 
 
-def analyse(sym, data):
+def overdue(last, today):
+    """The quarter that should be out by now but is not in the data, or None. SEBI allows 45 days after a
+    quarter ends and 60 after March."""
+    nxt, late = last, None
+    while True:
+        nxt = back(nxt, -1)
+        end = datetime.date.fromisoformat(nxt)
+        if end + datetime.timedelta(days=60 if end.month == 3 else 45) >= today:
+            return late
+        late = nxt
+
+
+def analyse(sym, data, today=None):
     dates = list(data)
     last = dates[-1]
     yr, qtr = data.get(back(last, 4), {}), data.get(back(last, 1), {})
@@ -82,7 +96,7 @@ def analyse(sym, data):
     def margin(row, k):
         return round(100 * row[k] / row["revenue"], 1) if row.get("revenue") and row.get(k) is not None else None
     missing = [quarter_name(back(last, i)) for i in range(1, 5) if back(last, i) not in data]
-    flags = []
+    flags, late = [], overdue(last, today or nse.parse_now().date())
     if now.get("net") is not None and now.get("operating") is not None and now["net"] > now["operating"] > 0:
         flags.append("net profit is above operating profit: other income or a one-off is inside it")
     if now.get("net") is not None and now["net"] < 0:
@@ -92,13 +106,16 @@ def analyse(sym, data):
     return {"symbol": sym, "quarter": quarter_name(last), "ended": last, "numbers": now,
             "yoy_pct": {k: growth(now.get(k), yr.get(k)) for k, _, _ in ROWS}, "qoq_pct": {k: growth(now.get(k), qtr.get(k)) for k, _, _ in ROWS},
             "margins": {k: margin(now, k) for k in ("operating", "net")}, "margins_year_ago": {k: margin(yr, k) for k in ("operating", "net")},
-            "missing_quarters": missing, "flags": flags, "data": data}
+            "missing_quarters": missing, "newer_quarter_due": quarter_name(late) if late else None, "flags": flags, "data": data}
 
 
 def report(r, quarters):
     dates = list(r["data"])[-quarters:]
     out = ["%s, latest %s (ended %s), in crore rupees" % (r["symbol"], r["quarter"], r["ended"]),
            "  %-19s" % "" + "".join("%12s" % quarter_name(d) for d in dates) + "%10s%10s" % ("vs yr ago", "vs qtr")]
+    if r["newer_quarter_due"]:
+        out.insert(0, "OUT OF DATE: %s results should be filed by now, but Yahoo stops at %s. Do not call these the latest results."
+                   % (r["newer_quarter_due"], r["quarter"]))
     for k, label, _ in ROWS:
         vals = [r["data"][d].get(k) for d in dates]
         if all(v is None for v in vals):

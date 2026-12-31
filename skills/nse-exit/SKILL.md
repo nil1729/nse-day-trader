@@ -22,6 +22,7 @@ python3 "${CLAUDE_SKILL_DIR}/exit.py" show
 ```
 
 A stop rounds down to the tick (NSE: 1 paisa under ₹250, 5 paise to ₹1,000, 10 paise to ₹5,000, then 50 paise, ₹1 and ₹5).
+NSE fixes a stock's tick from an earlier closing price, so within 15% under a boundary the bigger tick is used: it is valid either way.
 Flat by 15:05 IST by default and never later than 15:10: since August 2026 F&O stocks stop continuous trading at 3:15 PM and
 brokers square off intraday positions around 3:10.
 

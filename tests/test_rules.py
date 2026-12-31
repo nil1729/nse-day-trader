@@ -43,7 +43,7 @@ class Exact(unittest.TestCase):
         c = lambda *a, **k: exit_.compute(1000.0, *a, **k); r = ("r", 2.0)
         self.assertEqual(c(("pct", 1.0), r)["stop"], 990.0); self.assertEqual(c(("or-low", None), r, 999.0, 980.0)["stop"], 980.0); self.assertEqual(c(("atr", 1.5), r, atr_value=8.0)["stop"], 988.0)
         self.assertEqual(c(("price", 990.0), ("price", 1015.0))["target_r"], 1.5); self.assertEqual(c(("price", 990.02), r)["stop"], 990.0)
-        self.assertEqual(c(("price", 999.5), r)["risk_per_share"], .5); self.assertRaises(nse.ToolError, c, ("price", 999.55), r)
+        self.assertEqual(c(("price", 999.5), r)["risk_per_share"], .5); self.assertRaises(nse.ToolError, c, ("price", 999.6), r)
         self.assertEqual(c(("or-mid", None), r, 999.0, 980.0)["stop_label"], "opening-range midpoint"); self.assertEqual(exit_.parse_stop("pct:1.5"), ("pct", 1.5)); self.assertEqual(exit_.parse_target("1.5R"), ("r", 1.5))
         for f, x in ((exit_.parse_stop, "pct:0"), (exit_.parse_target, "0R"), (exit_.parse_target, "2")): self.assertRaises(nse.ToolError, f, x)
     def test_atr(self):
@@ -59,7 +59,7 @@ class Exact(unittest.TestCase):
         self.assertEqual({l["name"]: l["shares"] for l in size.size_trade(P, CFG, "2026-12-31", cash=50000)["limits"]}["cash"], 32)
         self.assertRaises(nse.ToolError, size.size_trade, P, CFG, "2026-12-31", price=1231.9); self.assertIsNone(size.size_trade(P, RAW(min_reward_risk=1.33), "2026-12-31")["refusal"]); self.assertEqual(size.size_trade(P, RAW(max_loss_per_trade_inr=7), "2026-12-31")["qty"], 1)
     def test_crossing_a_tick_band(self):
-        p = dict(P, entry=249.7, stop=239.46, target=270.18); s = size.size_trade(p, CFG, "2026-12-31", price=250.45); self.assertEqual((s["stop"], s["target"]), (239.45, 270.15)); self.assertEqual(verdict(size.order_of(s, p))["reasons"], [])
+        p = dict(P, entry=216.0, stop=206.46, target=235.18); s = size.size_trade(p, CFG, "2026-12-31", price=218.45); self.assertEqual((s["stop"], s["target"]), (206.45, 235.15)); self.assertEqual(verdict(size.order_of(s, p))["reasons"], [])
     def test_weights_exact(self):
         want, q, spare = size.split({"A": 50, "B": 30, "C": 20, "D": 5}, RAW(blocked=["D"]), {"A": 1000, "B": 700, "C": 110}); self.assertEqual({k: round(v) for k, v in want.items()}, {"A": 45000, "B": 27000, "C": 18000})
         self.assertEqual((q["A"], q["B"]), (45, 38)); self.assertGreaterEqual(q["C"], 163); self.assertLess(spare, 110); self.assertAlmostEqual(45000 + 38 * 700 + q["C"] * 110 + spare, 90000)

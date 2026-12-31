@@ -21,6 +21,7 @@ import nse
 from nse import ToolError, inr
 
 RSS = "https://nsearchives.nseindia.com/content/RSS/"
+PAGE = "https://www.nseindia.com/companies-listing/corporate-filings-announcements"
 FEEDS = (("Online_announcements.xml", "announcement"), ("Board_Meetings.xml", "board meeting"))
 TAGS = [("results", r"financial result|quarterly result|unaudited|audited|earnings|press release.*quarter"),
         ("board meeting", r"board meeting|meeting of the board"), ("dividend", r"dividend|bonus|stock split|sub-?division|buy-?back"),
@@ -28,7 +29,7 @@ TAGS = [("results", r"financial result|quarterly result|unaudited|audited|earnin
         ("order win", r"\border\b.*(receiv|bagg|win|won|award)|(receiv|bagg|award).*\border\b|letter of (award|intent)|contract"),
         ("capital", r"preferential|qualified institution|\bqip\b|rights issue|fund rais|warrants|allotment|debenture"),
         ("people", r"resign|appoint|cessation|change in (management|director|kmp)"),
-        ("legal", r"litigation|penalt|\bfine\b|show cause|\btax\b.*(demand|order)|search|raid|\bsebi\b.*order|insolvency|nclt|default|fraud"),
+        ("legal", r"actions?(\(s\))? *(initiated|taken)|orders? passed|litigation|penalt|\bfine\b|show cause|\btax\b.*(demand|order)|search|raid|\bsebi\b.*order|insolvency|nclt|default|fraud"),
         ("rating", r"credit rating|rating (action|revis|upgrad|downgrad)"), ("trading halt", r"suspension of trading|trading halt|surveillance")]
 IMPORTANT = {"results", "legal", "trading halt", "deal", "capital"}
 NOISE = re.compile(r"\b(limited|ltd|the|company|co|india|\(india\)|corporation|corp)\b|[^a-z0-9 ]")
@@ -127,6 +128,10 @@ def main(argv=None):
     if notes and not items:
         raise ToolError(notes[0])
     since = now - datetime.timedelta(hours=a.hours)
+    starts = [x["time"] for x in items if x["kind"] == "announcement" and x["time"]]
+    if starts and min(starts) > since:
+        notes.append("INCOMPLETE: NSE's feed only goes back to %s, not the %g hours you asked for. For older filings open %s"
+                     % (min(starts).strftime("%d %b %H:%M"), a.hours, PAGE))
     found = [x for x in match(items, set(watch), uni) if x["time"] and since <= x["time"] <= now + datetime.timedelta(minutes=5)]
     state = nse.read_json(a.state, "news state", False) or {"seen": {}}
     fresh = found if a.all else [x for x in found if x["id"] not in state["seen"]]

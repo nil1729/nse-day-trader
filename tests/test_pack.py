@@ -41,7 +41,7 @@ class Core(unittest.TestCase):
     def test_rupees(self):
         self.assertEqual([nse.inr(x) for x in (999, 1000, 100000, 12345678, -1500.5)], ["₹999", "₹1,000", "₹1,00,000", "₹1,23,45,678", "-₹1,500.50"])
     def test_ticks(self):
-        self.assertEqual([nse.tick(x) for x in (249.99, 250, 1000, 1000.05, 5000, 5000.5, 10001, 20001)], [.01, .05, .05, .1, .1, .5, 1, 5])
+        self.assertEqual([nse.band_tick(x) for x in (249.99, 250, 1000, 1000.05, 5000, 5000.5, 10001, 20001)], [.01, .05, .05, .1, .1, .5, 1, 5])
         self.assertEqual((nse.to_tick(1219.35, "down"), nse.to_tick(1219.35, "up"), nse.to_tick(1219.3, "down")), (1219.3, 1219.4, 1219.3))
     def test_charges_by_hand(self):
         c = nse.charges(50000, 50000)                    # 15+15 | 12.50 | 3.07 | 0.10 | 1.50 | 18% of 33.17
