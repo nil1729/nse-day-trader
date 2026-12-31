@@ -58,6 +58,8 @@ def size_trade(plan, cfg, today, budget=None, limit=None, price=None, cash=None,
     elif price and price > ref:
         ref, src = nse.to_tick(price, "up"), "price"
     stop, target = float(plan["stop"]), float(plan["target"])
+    if nse.tick(ref) != nse.tick(float(plan["entry"])):      # the price crossed into another tick band
+        stop, target = nse.to_tick(stop, "down", nse.tick(ref)), nse.to_tick(target, "down", nse.tick(ref))
     if stop >= ref:
         raise ToolError("the stop %s is not below the entry %s" % (inr(stop, True), inr(ref, True)))
     if target <= ref:
@@ -167,7 +169,7 @@ def main(argv=None):
     ap.add_argument("--plan", default="nse/plan.json")
     ap.add_argument("--config", default="nse/config.json")
     ap.add_argument("--prices", default="nse/prices.json")
-    ap.add_argument("--portfolio", default="nse/portfolio.json")
+    ap.add_argument("--portfolio", help="default: the paper or live file your config points to")
     ap.add_argument("--budget", type=float)
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--limit", type=float)
@@ -188,7 +190,7 @@ def main(argv=None):
             price = p
         else:
             notes.append("The saved %s price is older than %d minutes: not used." % (plan["symbol"], nse.FRESH_MINUTES))
-    pf = nse.read_json(a.portfolio, "portfolio", False)
+    pf = nse.read_json(nse.portfolio_file(cfg, a.portfolio), "portfolio", False)
     s = size_trade(plan, cfg, now.date().isoformat(), a.budget, a.limit, price, nse.num((pf or {}).get("cash")), a.market)
     order = None if s["refusal"] else order_of(s, plan)
     if order and a.write:

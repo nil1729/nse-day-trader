@@ -28,6 +28,7 @@ import nse
 from nse import ToolError, inr
 
 FIELDS = ("symbol", "side", "qty", "exchange", "product", "order_type", "price", "target", "stop_loss")
+YES_MINUTES = 5
 BATCH = {"all", "every", "everything", "both", "them", "rest", "each"}
 DOUBT = {"no", "not", "don't", "dont", "wait", "but", "maybe", "later", "hold", "unless", "if", "cancel", "stop"}
 
@@ -78,11 +79,17 @@ def parse_yes(reply, order, others=()):
     return True, ""
 
 
+def yes_is_fresh(rec, now):
+    """A yes is for the price on the ticket, so it runs out after YES_MINUTES."""
+    return 0 <= (now - nse.parse_stamp(rec["at"])).total_seconds() <= YES_MINUTES * 60
+
+
 class Desk(object):
     """The files the broker works with."""
 
     def __init__(self, a):
         self.a, self.cfg, self.now = a, nse.load_config(a.config), nse.parse_now(a.now)
+        a.portfolio = nse.portfolio_file(self.cfg, a.portfolio)
         self.today = self.now.date().isoformat()
         self.state = nse.read_json(a.state, "state", False) or {"orders": []}
 
@@ -100,7 +107,8 @@ class Desk(object):
         return o[self.a.index - 1]
 
     def latest(self, fp):
-        r = [x for x in self.state["orders"] if x.get("fingerprint") == fp and x.get("date") == self.today]
+        r = [x for x in self.state["orders"] if x.get("fingerprint") == fp and x.get("date") == self.today
+             and nse.same_account(x, self.cfg)]
         return r[-1] if r else None
 
     def status(self, o):
@@ -119,9 +127,9 @@ class Desk(object):
         if not -60 <= age <= 900:
             return False, "NOT READY: the risk check is over 15 minutes old; run /nse-risk again", r
         rec = self.latest(fp)
-        if rec and rec["status"] == "approved":
+        if rec and rec["status"] == "approved" and yes_is_fresh(rec, self.now):
             return False, "APPROVED by you at %s, not sent yet" % rec["at"][11:16], r
-        if rec and rec["status"] != "declined":
+        if rec and rec["status"] not in ("declined", "approved"):
             return False, "DONE: %s" % rec["status"], r
         return True, "READY: risk check passed, waiting for your yes", r
 
@@ -192,7 +200,8 @@ def cmd_approve(d):
     d.log(o, "approved", fingerprint=fingerprint(o), kind=r["kind"], max_loss=r["max_loss"], reply=d.a.reply)
     print("Recorded your yes for: %s." % plain(o))
     print("Next: ticket.py paper --index %d" % d.a.index if d.cfg["paper"] else
-          "Next: send exactly the ticket's fields through the broker connector, then ticket.py result --index %d" % d.a.index)
+          "Next: within %d minutes, send exactly the ticket's fields through the broker connector, then ticket.py result --index %d. "
+          "Later than that, ask again." % (YES_MINUTES, d.a.index))
     return 0
 
 
@@ -318,6 +327,8 @@ def cmd_paper(d):
     if o["side"] != "BUY" or not (o.get("stop_loss") and o.get("target")):
         raise ToolError("paper trades start from a buy with a stop and a target; exits happen by themselves")
     rec = approved(d, o)
+    if not yes_is_fresh(rec, d.now):
+        raise ToolError("your yes is over %d minutes old and the price has moved on: run /nse-risk and ask again" % YES_MINUTES)
     book = nse.read_json(d.a.paper_file, "paper book", False) or {"trades": []}
     t = {"id": len(book["trades"]) + 1, "symbol": o["symbol"], "date": d.today, "qty": o["qty"], "order_type": o["order_type"],
          "price": o["price"], "stop": o["stop_loss"], "target": o["target"], "max_loss": rec["max_loss"],
@@ -394,7 +405,7 @@ def main(argv=None):
     for name in cmds:
         p = sub.add_parser(name)
         for f, v in (("orders", "nse/orders.json"), ("config", "nse/config.json"), ("risk", "nse/state/risk.json"),
-                     ("state", "nse/state/broker.json"), ("portfolio", "nse/portfolio.json"), ("paper-file", "nse/state/paper.json")):
+                     ("state", "nse/state/broker.json"), ("portfolio", None), ("paper-file", "nse/state/paper.json")):
             p.add_argument("--" + f, default=v)
         p.add_argument("--now")
         if name in ("approve", "decline", "result", "paper"):

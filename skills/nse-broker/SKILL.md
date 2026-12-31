@@ -38,6 +38,7 @@ If a site cannot be reached, say so plainly and never fill in a price from memor
 2. Pass the user's reply word for word to `approve --reply`. If it prints "Not recorded", ask again. Never turn "ok", "sure" or
    "haan" into a yes yourself, and never offer "yes to all".
 3. **Paper**: run `paper --index N`, then `paper-update` every few minutes or once after 3:15 PM. `paper-report` for results.
+   A yes runs out after 5 minutes: later than that, re-run `/nse-risk` and ask again, paper or live.
 4. **Live** (`"paper": false`, set by the user, never by you): call the broker connector's order tool with exactly the fields on the
    ticket. Its permission card must appear and the user approves it. Then record it with `result --index N --status placed
    --broker-id ID --filled-qty Q --filled-price P`, and record each later sell with `fill`.

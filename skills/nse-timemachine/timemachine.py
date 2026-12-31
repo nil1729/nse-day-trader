@@ -6,6 +6,7 @@
     python3 timemachine.py run --until 14:30 --seed 7
     python3 timemachine.py run --symbol RELIANCE --entry 1223.5 --stop 1219.3 --target 1231.9 --entry-time "9:45 AM"
     python3 timemachine.py chart               # text fan chart of the saved run
+    python3 timemachine.py backtest --limit 100    # the rule on many stocks: does it pay at all?
 
 How it works (the original pack's method, on NSE's day):
   1. Fetch 60 days of 5-minute bars. Keep only full sessions before the plan's date: 72 bars, 9:15 to 3:15.
@@ -23,6 +24,8 @@ import datetime
 import json
 import random
 import statistics
+import sys
+import time
 
 import nse
 from nse import ToolError, inr
@@ -191,9 +194,10 @@ def time_machine(s, plan, cfg, now, replays=10000, seed=19, window=2, until=None
         raise ToolError("only %d full sessions before %s; at least %d are needed" % (len(full), day, MIN_SESSIONS))
     # charges at the size your rules would give this trade
     cap = min(cfg["budget"] * cfg["max_position_pct"] / 100.0, cfg["max_order_inr"])
-    qty = max(1, int(min(cap / entry, cfg["max_loss_per_trade_inr"] / (entry - stop))))
+    risk = round(entry - stop, 2)
+    qty = max(1, int(min(cap / entry, cfg["max_loss_per_trade_inr"] / risk) + 1e-9))
     cost = nse.charges(qty * entry, qty * stop, cfg.get("charges"))["total"]
-    cost_r, cost_pct = cost / (qty * (entry - stop)), cost / (qty * entry)
+    cost_r, cost_pct = cost / (qty * risk), cost / (qty * entry)
     mc = simulate(build_pool(full), entry, stop, target, k, last, replays, seed, window, cost_r)
     target_r = (target - entry) / (entry - stop)
     hist = None
@@ -208,6 +212,110 @@ def time_machine(s, plan, cfg, now, replays=10000, seed=19, window=2, until=None
             "pool": {"sessions": len(full), "from": full[0][0].isoformat(), "to": full[-1][0].isoformat(), "left_out": short},
             "charges": {"qty": qty, "round_trip": cost, "in_r": round(cost_r, 3)},
             "mc": mc, "history": hist, "verdict": verdict(mc, target_r, cost_r), "warnings": warn}
+
+
+# ---------------------------------------------------------------- backtest: does the rule pay at all?
+
+def random_entry(full, trades, seed, cost_pct, target_r, last):
+    """The same days, stop distance and target, but a random entry bar: what luck alone would give."""
+    rng, days, out = random.Random(seed), {d.isoformat(): s for d, s in full}, []
+    for t in trades:
+        s, dist = days[t["date"]], (t["entry"] - t["stop"]) / t["entry"]
+        k = rng.randint(3, last - 1)
+        e = s[k]["c"]
+        risk = e * dist
+        r = (s[last]["c"] - e) / risk
+        for b in s[k + 1:last + 1]:
+            if b["l"] <= e - risk:
+                r = -1.0
+                break
+            if b["h"] >= e + target_r * risk:
+                r = target_r
+                break
+        out.append(r - cost_pct / dist)
+    return out
+
+
+def day_interval(trades, seed=19, rounds=2000):
+    """95% range of the average net R. Whole days are redrawn, because stocks move together within a day."""
+    days = {}
+    for t in trades:
+        days.setdefault(t["date"], []).append(t["r_net"])
+    groups, rng, means = list(days.values()), random.Random(seed), []
+    for _ in range(rounds):
+        pick = [r for g in rng.choices(groups, k=len(groups)) for r in g]
+        means.append(sum(pick) / len(pick))
+    means.sort()
+    return round(pct(means, 0.025), 3), round(pct(means, 0.975), 3)
+
+
+def summarise(trades, luck, seed=19):
+    rs = [t["r_net"] for t in trades]
+    dates = sorted({t["date"] for t in trades})
+    cut = dates[len(dates) // 2]
+    halves = [[t["r_net"] for t in trades if (t["date"] < cut) == first] for first in (True, False)]
+    lo, hi = day_interval(trades, seed)
+    n = len(trades)
+    if n < 200 or len(dates) < 30:
+        v = "TOO LITTLE DATA to judge (%d trades on %d days; want 200 trades on 30 days)." % (n, len(dates))
+    elif hi < 0:
+        v = "IT LOSES: even the good end of the range is below zero after charges. Do not trade this rule."
+    elif lo <= 0:
+        v = "NO EDGE SHOWN: the range includes zero, so this could be luck. Do not go live on it."
+    elif statistics.mean(rs) <= statistics.mean(luck):
+        v = "NO EDGE SHOWN: entering at random did as well. The market rose; the rule added nothing."
+    else:
+        v = "POSITIVE SO FAR: test it on new days, on paper, before believing it."
+    return {"trades": n, "days": len(dates), "from": dates[0], "to": dates[-1], "avg_r": round(statistics.mean(t["r"] for t in trades), 3),
+            "avg_r_net": round(statistics.mean(rs), 3), "range_95": [lo, hi], "win_pct": round(100 * sum(r > 0 for r in rs) / n, 1),
+            "halves": [round(statistics.mean(h), 3) if h else None for h in halves], "random_entry": round(statistics.mean(luck), 3), "verdict": v}
+
+
+def cmd_backtest(a, cfg, now):
+    syms = [nse.clean_symbol(x) for x in a.symbols.split(",")] if a.symbols else sorted(nse.load_universe(a.universe))
+    if not syms:
+        raise ToolError("no symbols: pass --symbols, or run scan.py universe first")
+    if a.limit and not a.symbols:                     # an even spread, not the first letters of the alphabet
+        syms = random.Random(a.seed).sample(syms, min(a.limit, len(syms)))
+    kind = {"or-mid": "or-mid", "or-low": "or-low"}[a.stop]
+    slip = 2 * float(cfg["slippage_pct"]) / 100.0
+    end = nse.parse_clock(cfg["flat_by"])
+    last = ((end.hour - 9) * 60 + end.minute - 15) // 5 - 1
+    cap = min(cfg["budget"] * cfg["max_position_pct"] / 100.0, cfg["max_order_inr"])
+    cost_pct = nse.charges(cap, cap, cfg["charges"])["total"] / cap + slip
+    trades, luck, failed = [], [], 0
+    for i, sym in enumerate(syms):
+        try:
+            if i and not a.offline:
+                time.sleep(nse.PAUSE)
+            full, _ = full_sessions(sessions_of(nse.day_bars(nse.get_chart(sym, "60d", "5m", a.offline), None, now)),
+                                    now.date() + datetime.timedelta(days=1))
+        except ToolError as e:
+            failed += 1
+            print("  %s skipped: %s" % (sym, e), file=sys.stderr)
+            continue
+        h = history(full, {"stop_rule": kind, "target_r": a.target_r, "opening_range": {"minutes": 15}}, last,
+                    nse.parse_clock(cfg["no_entries_before"] or "09:15"), nse.parse_clock(cfg["no_entries_after"] or "15:10"), cost_pct)
+        trades += [dict(t, symbol=sym) for t in h["trades"]]
+        luck += random_entry(full, h["trades"], a.seed + i, cost_pct, a.target_r, last)
+    if not trades:
+        raise ToolError("the rule never fired, or no data came back")
+    s = summarise(trades, luck, a.seed)
+    if a.write:
+        nse.write_json(a.write, dict(s, rule={"stop": kind, "target_r": a.target_r}, trades_list=trades))
+    if a.json:
+        print(json.dumps(s, indent=2))
+        return 0
+    print("Backtest: opening-range breakout, %s stop, %gR target, %d stocks%s, %s to %s." % (
+        kind, a.target_r, len(syms) - failed, " (%d failed)" % failed if failed else "", s["from"], s["to"]))
+    print("  %d trades on %d days. %.1f%% made money after costs." % (s["trades"], s["days"], s["win_pct"]))
+    print("  Average %+.3fR before costs, %+.3fR after charges and slippage (%.2f%% of the position)." % (s["avg_r"], s["avg_r_net"], 100 * cost_pct))
+    print("  95%% range of that average: %+.3fR to %+.3fR." % tuple(s["range_95"]))
+    print("  First half %s, second half %s. Random entry on the same days: %+.3fR." % (
+        tuple("%+.3fR" % x if x is not None else "n/a" for x in s["halves"]) + (s["random_entry"],)))
+    print(s["verdict"])
+    print("About 60 days is one kind of market. Stocks listed today are the survivors. Trying many settings and keeping the best is not a test.")
+    return 0
 
 
 def report(d):
@@ -278,7 +386,23 @@ def main(argv=None):
     r.add_argument("--config", default="nse/config.json")
     c = sub.add_parser("chart")
     c.add_argument("--from", dest="source", default="nse/timemachine.json")
+    b = sub.add_parser("backtest")
+    b.add_argument("--symbols")
+    b.add_argument("--universe", default="nse/universe.txt")
+    b.add_argument("--limit", type=int, default=100)
+    b.add_argument("--stop", choices=("or-mid", "or-low"), default="or-mid")
+    b.add_argument("--target-r", type=float, default=2.0)
+    b.add_argument("--seed", type=int, default=19)
+    b.add_argument("--offline")
+    b.add_argument("--now")
+    b.add_argument("--json", action="store_true")
+    b.add_argument("--write", nargs="?", const="nse/backtest.json")
+    b.add_argument("--config", default="nse/config.json")
     a = ap.parse_args(argv)
+    if a.cmd == "backtest":
+        if a.target_r <= 0:
+            raise ToolError("--target-r must be above 0")
+        return cmd_backtest(a, nse.load_config(a.config), nse.parse_now(a.now))
     if a.cmd == "chart":
         d = nse.read_json(a.source, "result (use run --write first)")
         print("\n".join(chart(d) + [d["verdict"]]))

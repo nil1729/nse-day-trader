@@ -290,6 +290,15 @@ def load_config(path="nse/config.json"):
     return cfg
 
 
+def portfolio_file(cfg, path=None):
+    """Paper and live money live in different files, so neither can leak into the other."""
+    return path or ("nse/paper-portfolio.json" if cfg["paper"] else "nse/portfolio.json")
+
+
+def same_account(rec, cfg):
+    return bool(rec.get("paper", True)) == bool(cfg["paper"])
+
+
 def clean_symbol(text):
     s = str(text or "").strip().upper()
     s = s[:-3] if s.endswith(".NS") else s
