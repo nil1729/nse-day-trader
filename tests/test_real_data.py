@@ -46,6 +46,17 @@ class RealData(unittest.TestCase):
             self.assertIn("legal", news.tags_of(s), s)
         for s in ("Bagging/Receiving of orders/contracts", "Trading Window", "Corporate Action - dividend"): self.assertNotIn("legal", news.tags_of(s), s)
 
+    def test_a_tax_order_is_not_an_order_win(self):
+        for s in ("order received from Additional Commissioner, Chennai North Commissionerate, Tamil Nadu", "the order received from Deputy Commissioner of State Tax, Vadodara",
+                  "received GST Demand order from the Deputy Commissioner, State Tax, Patna", "received an assessment order from the Deputy Commissioner of Income Tax",
+                  "receipt of the orders from the Goods and Service Tax Department"):
+            self.assertIn("legal", news.tags_of(s), s); self.assertNotIn("order win", news.tags_of(s), s)
+        for s in ("has received an order worth Rs. 50 crore excluding GST from the Public Works Department", "received order from the Commissioner, Pune Municipal Corporation",
+                  "Press Release for Order Wins", "wins a first ever overseas contract"):
+            self.assertIn("order win", news.tags_of(s), s); self.assertNotIn("legal", news.tags_of(s), s)
+        self.assertEqual(news.tags_of("SRM CONTRACTORS LIMITED has informed the Exchange about Closure of Trading Window", "SRM Contractors Limited"), [])
+        self.assertEqual(news.tags_of("Ahluwalia Contracts (India) Limited has informed about Credit Rating- Revision", "Ahluwalia Contracts (India) Limited"), ["rating"])
+
     def test_news_says_when_the_feed_is_shorter_than_asked(self):
         feed = "<rss><channel>%s</channel></rss>" % item("Reliance Industries Limited", "31-Dec-2026 00:07:37", "https://x/1", "a|SUBJECT: Updates")
         files = {"f.xml": feed, "nse/universe.txt": "RELIANCE|Reliance Industries Ltd.||\n"}

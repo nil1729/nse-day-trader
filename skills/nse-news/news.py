@@ -26,11 +26,14 @@ FEEDS = (("Online_announcements.xml", "announcement"), ("Board_Meetings.xml", "b
 TAGS = [("results", r"financial result|quarterly result|unaudited|audited|earnings|press release.*quarter"),
         ("board meeting", r"board meeting|meeting of the board"), ("dividend", r"dividend|bonus|stock split|sub-?division|buy-?back"),
         ("deal", r"acqui|merger|amalgamation|demerger|joint venture|stake|takeover|slump sale"),
-        ("order win", r"\border\b.*(receiv|bagg|win|won|award)|(receiv|bagg|award).*\border\b|letter of (award|intent)|contract"),
+        ("order win", r"\border\b.*(receiv|bagg|win|won|award)|(receiv|bagg|award).*\border\b|order wins?\b|letter of (award|intent)|\bcontracts?\b"),
         ("capital", r"preferential|qualified institution|\bqip\b|rights issue|fund rais|warrants|allotment|debenture"),
         ("people", r"resign|appoint|cessation|change in (management|director|kmp)"),
         ("legal", r"actions?(\(s\))? *(initiated|taken)|orders? passed|litigation|penalt|\bfine\b|show cause|\btax\b.*(demand|order)|search|raid|\bsebi\b.*order|insolvency|nclt|default|fraud"),
         ("rating", r"credit rating|rating (action|revis|upgrad|downgrad)"), ("trading halt", r"suspension of trading|trading halt|surveillance")]
+# An "order received" from a tax office is a demand on the company, not business won.
+TAX = r"(?:state |income |central |commercial |goods and services? )*(?:tax|gst|cgst|sgst|customs|excise)"
+AUTHORITY = re.compile(r"commissioner,? (?:of )?%s\b|commissionerate|\b%s (?:department|officer|authorit|demand|order)|assessment order|\bdrc-07" % (TAX, TAX))
 IMPORTANT = {"results", "legal", "trading halt", "deal", "capital"}
 NOISE = re.compile(r"\b(limited|ltd|the|company|co|india|\(india\)|corporation|corp)\b|[^a-z0-9 ]")
 
@@ -39,9 +42,14 @@ def norm(name):
     return " ".join(NOISE.sub(" ", str(name).lower().replace("&", " and ")).split())
 
 
-def tags_of(text):
+def tags_of(text, company=""):
     t = text.lower()
-    return [n for n, rx in TAGS if re.search(rx, t)]
+    if company:                     # "SRM Contractors Limited" is a name, not a contract
+        t = t.replace(company.lower(), " ")
+    tags = [n for n, rx in TAGS if re.search(rx, t)]
+    if AUTHORITY.search(t):
+        tags = [n for n in tags if n not in ("order win", "legal")] + ["legal"]
+    return tags
 
 
 def feed_time(text):
@@ -80,7 +88,7 @@ def match(items, watch, universe):
         syms = names.get(norm(it["company"]), set())
         if len(syms) == 1 and next(iter(syms)) in watch:
             sym = next(iter(syms))
-            tags = tags_of(it["subject"] + " " + it["text"])
+            tags = tags_of(it["subject"] + " " + it["text"], it["company"])
             out.append(dict(it, symbol=sym, tags=tags, important=bool(IMPORTANT & set(tags)), id=it["link"] + "|" + str(it["time"])))
     return sorted(out, key=lambda x: x["time"] or datetime.datetime.min, reverse=True)
 
