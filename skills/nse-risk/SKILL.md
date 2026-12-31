@@ -1,0 +1,48 @@
+---
+name: nse-risk
+description: >-
+  Risk Manager for NSE trades. Checks every proposed order against your limits before it can reach
+  the broker: stop required, max loss with charges, reward to risk after charges, daily loss,
+  trades per day, entry window, market hours and holidays, order size, position cap, cash without
+  leverage, tick size, circuit limits, duplicates, no F&O and no short selling. Prints PASS or
+  BLOCK with the reason. Selling what you hold is never blocked by day limits. Use when the user
+  says check my order, is this safe, does this break my rules, how much have I risked today, or
+  always before nse-broker.
+argument-hint: "[path to orders.json]"
+---
+
+# nse-risk
+
+The gate between a proposal and the broker. A BLOCK is final for that order.
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/check.py"                              # nse/orders.json -> nse/state/risk.json
+python3 "${CLAUDE_SKILL_DIR}/check.py" --no-write                   # look without recording
+```
+
+An **entry** must pass everything. An **exit** (selling shares you hold) is checked for format and quantity only; every other rule
+becomes a warning, because getting out must always be possible. The daily loss counts the full max loss of every entry placed
+today, win or lose. Orders in one file are checked together. Verdicts carry a fingerprint of the exact order and count for 15 minutes.
+
+`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+If a site cannot be reached, say so plainly and never fill in a price from memory.
+
+## Steps
+
+1. If the price may have moved, refresh it first: `/nse-alerts` quote SYMBOL --write.
+2. Run `check.py`. Tell the user PASS or BLOCK, the loss at the stop with charges, and how much of today's limits it uses.
+3. For a BLOCK give the reason and the fix: fewer shares, a new plan, wait for the window, or skip it.
+4. Any change to the order means checking again.
+
+## Never
+
+Never edit an order to make it pass, never loosen a limit, and never treat a PASS as the user's yes or as advice.
+
+## Safety
+
+- Education and tooling, not financial advice. SEBI's own study found that over 70% of individual intraday traders in the cash
+  market lost money in FY23. Never promise a profit or a winning trade.
+- Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
+- Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
+  for that one order, and the user approved the broker connector's own permission card.
+- NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

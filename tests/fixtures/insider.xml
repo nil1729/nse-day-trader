@@ -1,0 +1,12 @@
+<xbrli:xbrl xmlns:xbrli="http://www.xbrl.org/2003/instance" xmlns:in-capmkt="http://example/in-capmkt">
+<in-capmkt:NSESymbol contextRef="OneI">RELTD</in-capmkt:NSESymbol><in-capmkt:NameOfTheCompany contextRef="OneI">Ravindra Energy Limited</in-capmkt:NameOfTheCompany>
+<in-capmkt:CategoryOfPerson contextRef="C1">Director</in-capmkt:CategoryOfPerson><in-capmkt:NameOfThePerson contextRef="C1">Example Person</in-capmkt:NameOfThePerson>
+<in-capmkt:TypeOfInstrument contextRef="C1">Equity Shares</in-capmkt:TypeOfInstrument>
+<in-capmkt:SecuritiesHeldPriorToAcquisitionOrDisposalPercentageOfShareholding contextRef="C1">0.03</in-capmkt:SecuritiesHeldPriorToAcquisitionOrDisposalPercentageOfShareholding>
+<in-capmkt:SecuritiesAcquiredOrDisposedNumberOfSecurity contextRef="C1">70000</in-capmkt:SecuritiesAcquiredOrDisposedNumberOfSecurity>
+<in-capmkt:SecuritiesAcquiredOrDisposedValueOfSecurity contextRef="C1">7000000</in-capmkt:SecuritiesAcquiredOrDisposedValueOfSecurity>
+<in-capmkt:SecuritiesAcquiredOrDisposedTransactionType contextRef="C1">Buy</in-capmkt:SecuritiesAcquiredOrDisposedTransactionType>
+<in-capmkt:SecuritiesHeldPostAcquistionOrDisposalPercentageOfShareholding contextRef="C1">0.07</in-capmkt:SecuritiesHeldPostAcquistionOrDisposalPercentageOfShareholding>
+<in-capmkt:DateOfAllotmentAdviceOrAcquisitionOfSharesOrSaleOfSharesSpecifyToDate contextRef="C1">2026-04-29</in-capmkt:DateOfAllotmentAdviceOrAcquisitionOfSharesOrSaleOfSharesSpecifyToDate>
+<in-capmkt:DateOfIntimationToCompany contextRef="C1">2026-05-02</in-capmkt:DateOfIntimationToCompany>
+<in-capmkt:ModeOfAcquisitionOrDisposal contextRef="C1">ESOP</in-capmkt:ModeOfAcquisitionOrDisposal></xbrli:xbrl>

@@ -1,0 +1,53 @@
+---
+name: nse-timemachine
+description: >-
+  Time Machine for NSE trades. Replays a planned trade 10,000 times from the stock's own last 60
+  days of 5-minute bars, and re-runs the same rule on every one of those real sessions, then gives
+  the odds of target first, stop first or neither, before and after Indian charges, with one honest
+  verdict. Use when the user says run the time machine, replay this trade, what are the odds,
+  simulate this trade, backtest this setup on NSE, how often does this work, or after nse-exit
+  writes a plan and before nse-budget.
+argument-hint: "[path to plan.json]"
+---
+
+# nse-timemachine
+
+Asks one question before any money is at risk: if today behaves like this stock's last 60 days, does this plan pay after charges?
+
+```bash
+python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --write            # nse/plan.json, 10,000 replays to the flat-by time, seed 19
+python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --until 14:30 --seed 7
+python3 "${CLAUDE_SKILL_DIR}/timemachine.py" chart                  # text fan chart of the saved run
+```
+
+It keeps full sessions only (72 bars, 9:15 to 3:15), draws each bar from the same time of day in the past, and counts a bar that
+touches both sides as the stop. Charges (brokerage, STT, exchange, SEBI, stamp duty, GST) for the position size your rules allow
+are taken off every result. It refuses with under 20 full sessions.
+
+The verdict compares the target's share of the replays that hit a side with the share needed after charges: under 5 points apart
+is close to break-even, 5 to 15 leans, more is strong.
+
+`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+If a site cannot be reached, say so plainly and never fill in a price from memory.
+
+## Steps
+
+1. Run it on today's plan, right after `/nse-exit`.
+2. Tell the user, in this order: the odds, the average result after charges, the history line, then the verdict exactly as printed,
+   with the seed. If the history has under 30 trades, say it is a small sample.
+3. If the verdict is break-even or toward the stop, say so plainly. That is the point of the tool. Do not re-run with other
+   seeds, targets or stops until something looks good; that is fooling yourself, and say so if the user asks for it.
+4. Say once that it is not a prediction. If the user still wants the trade, go to `/nse-budget`.
+
+## Never
+
+Never round a coin flip up into an edge, and never quote the before-charges number alone.
+
+## Safety
+
+- Education and tooling, not financial advice. SEBI's own study found that over 70% of individual intraday traders in the cash
+  market lost money in FY23. Never promise a profit or a winning trade.
+- Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
+- Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
+  for that one order, and the user approved the broker connector's own permission card.
+- NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.
