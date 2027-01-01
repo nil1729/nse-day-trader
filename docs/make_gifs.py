@@ -860,7 +860,25 @@ def flow(out):
     f.save("flow")
 
 
-ALL = dict(scanner=scanner, news=news, entry=entry, exit=exit_, timemachine=timemachine, budget=budget, risk=risk, broker=broker, alerts=alerts,
+def icon(out=None):
+    """The plugin's icon: two bars held under a line, and one that closes above it."""
+    n, k = 1024, 4
+    img = Image.new("RGB", (n * k, n * k), BLUE)
+    d = ImageDraw.Draw(img)
+
+    def bar(x, top, bottom, high, low, color, w=196):
+        d.rounded_rectangle([(x - 21) * k, high * k, (x + 21) * k, low * k], 21 * k, color)
+        d.rounded_rectangle([(x - w / 2) * k, top * k, (x + w / 2) * k, bottom * k], 34 * k, color)
+    bar(232, 570, 770, 500, 850, "#A9C5F7")
+    bar(497, 620, 810, 550, 880, "#A9C5F7")
+    d.rounded_rectangle([134 * k, 396 * k, 628 * k, 438 * k], 21 * k, "#A9C5F7")
+    bar(772, 214, 716, 130, 800, "#FFFFFF")
+    path = os.path.join(demo.ROOT, ".claude-plugin", "icon.png")
+    img.resize((n, n), Image.LANCZOS).save(path, optimize=True)
+    print("icon           %d KB" % (os.path.getsize(path) // 1024))
+
+
+ALL = dict(icon=icon, scanner=scanner, news=news, entry=entry, exit=exit_, timemachine=timemachine, budget=budget, risk=risk, broker=broker, alerts=alerts,
            analyst=analyst, insider=insider, events=events, diary=diary, portfolio=portfolio, lab=lab, flow=flow)
 
 if __name__ == "__main__":
