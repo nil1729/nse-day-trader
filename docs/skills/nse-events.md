@@ -70,3 +70,5 @@ HDFCBANK: WARNING
 ---
 
 Next: [`/nse-portfolio`](nse-portfolio.md), to check what you hold for longer.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

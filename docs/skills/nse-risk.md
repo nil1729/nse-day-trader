@@ -69,3 +69,5 @@ A PASS is good for 15 minutes and for that exact order. Change one number and it
 ---
 
 Next: [`/nse-broker`](nse-broker.md), to say yes or no.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

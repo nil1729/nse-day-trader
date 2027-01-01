@@ -5,14 +5,16 @@ number.**
 
 Say "find me breakouts" or "how many shares can I buy?" and Claude runs the numbers. You start with pretend money on real prices.
 
+> **Disclaimer: for learning and research only. Invest at your own risk.** You can lose some or all of your money. Nothing here is investment
+> advice or a recommendation to buy or sell. Read the [full disclaimer](#disclaimer).
+>
+> The breakout strategy used as the example here [lost money](#does-the-strategy-work) in our test. SEBI found that over 70% of individual intraday
+> traders in the cash market lost money in FY23.
+
 ![Eight skills light up one after another: scanner, news, entry, exit, time machine, budget, risk and broker. The paper trade ends with a loss of 219.98 rupees.](docs/img/flow.gif)
 
 *One trade from start to finish, on real RELIANCE prices. It loses, and a third of the loss is charges. The news step and the past days behind the
 odds are examples.*
-
-> **Know this first.** This is a tool for learning and discipline, not a way to get rich. We tested the breakout strategy it uses as its example, and
-> [it lost money](#does-the-strategy-work). SEBI found that over 70% of individual intraday traders in the cash market lost money in FY23.
-> Nothing here is financial advice.
 
 ## Why use it
 
@@ -194,6 +196,19 @@ There is more in [known limits](docs/how-it-works.md#known-limits).
 Found a bug or a safety problem? [Open an issue](https://github.com/riki-nitdgp/nse-day-trader-skill/issues). Leave out account numbers and holdings.
 
 **More to read:** [Guides](docs/README.md) · [All the rules](docs/rules.md) · [How it works](docs/how-it-works.md) · [Development](docs/development.md)
+
+## Disclaimer
+
+This project is for **learning and research only**. If you trade or invest, you do it **at your own risk**.
+
+- **Not advice.** Nothing here is investment, financial, legal or tax advice, or a recommendation to buy, sell or hold anything.
+- **Not registered with SEBI.** The author is not a SEBI-registered investment adviser or research analyst. Before you invest, speak to one who is.
+- **You can lose money.** Trading shares carries a high risk, and a stop may not limit your loss.
+- **Results are not promises.** Paper trades, tests on past prices and odds do not show what will happen next.
+- **Data can be wrong.** Prices, results, dates and charges come from free sources. They can be late, missing or incorrect. Check them with the NSE
+  and your broker.
+- **You decide.** You are responsible for every order you place, and for following the law and your broker's rules.
+- **No warranty.** The software is provided as it is, under the [MIT License](LICENSE). The authors are not liable for any loss.
 
 ## Credits
 

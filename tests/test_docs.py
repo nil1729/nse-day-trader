@@ -30,6 +30,11 @@ class Guides(unittest.TestCase):
         for s in SKILLS:
             self.assertIn("(skills/%s.md)" % s, read(PAGES[-2])); self.assertIn("(docs/skills/%s.md)" % s, read(PAGES[-1]))
 
+    def test_the_disclaimer_is_everywhere(self):
+        top = read(PAGES[-1]).split("\n## ")[0]
+        for t in [top, read(PAGES[-2])] + [read(p) for p in GUIDES] + [read(os.path.join(ROOT, ".claude-plugin", f + ".json")) for f in ("plugin", "marketplace")]:
+            t = " ".join(t.replace(">", " ").split()).lower(); self.assertIn("for learning and research only", t); self.assertIn("invest at your own risk", t)
+
     def test_links_and_headings_exist(self):
         for p in PAGES:
             for link in re.findall(r"\]\(([^)\s]+)\)", re.sub(r"```.*?```", "", read(p), flags=re.S)):

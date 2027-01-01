@@ -80,3 +80,5 @@ Saved to nse/watchlist.json.
 ---
 
 Next: [`/nse-news`](nse-news.md), to read what the company told the exchange.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

@@ -69,3 +69,5 @@ ALERT  RELIANCE ₹1,219.30 is at or below your stop ₹1,219.30.
 ---
 
 Next: [`/nse-diary`](nse-diary.md), to write down what happened.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

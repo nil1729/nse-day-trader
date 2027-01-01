@@ -69,7 +69,7 @@ purpose: a third of the loss is charges.*
 The opening-range breakout that these guides use as their example **lost money** in our test on 223 stocks. It is here because it uses every
 tool, not because it works. Stay on paper: the [main page](../README.md#does-the-strategy-work) has the numbers.
 
-Nothing here is financial advice.
+**These pages are for learning and research only. Invest at your own risk.** Read the [full disclaimer](../README.md#disclaimer).
 
 ## How these pages are made
 

@@ -67,3 +67,5 @@ After charges            trades   won      result   charges   avg win  avg loss 
 ---
 
 Next: [`/nse-analyst`](nse-analyst.md), to look at a company's results.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

@@ -68,3 +68,5 @@ TRIGGERED 9:45 AM at ₹1,223.50: the 09:40 bar closed above ₹1,223.00 (+0.04%
 ---
 
 Next: [`/nse-exit`](nse-exit.md), to set the stop and the target.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

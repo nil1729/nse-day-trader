@@ -75,3 +75,5 @@ Every setting is explained in [Your rules](../rules.md).
 ---
 
 Next: [`/nse-risk`](nse-risk.md), to check the order against your limits.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

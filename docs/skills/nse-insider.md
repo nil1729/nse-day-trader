@@ -68,3 +68,5 @@ EXPOWER      Example Person, Director: Buy 70,000 Equity Shares worth ₹70,00,0
 ---
 
 Next: [`/nse-events`](nse-events.md), to check what is due next.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

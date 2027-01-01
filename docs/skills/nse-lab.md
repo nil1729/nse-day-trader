@@ -74,3 +74,5 @@ FAIL: do not put money on this rule.
 ---
 
 Next: [`/nse-scanner`](nse-scanner.md), to go back to the start.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

@@ -72,3 +72,5 @@ Not recorded: only a reply that starts with "yes" counts (not ok, sure, haan, go
 ---
 
 Next: [`/nse-alerts`](nse-alerts.md), to watch the trade while it is open.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*
