@@ -26,7 +26,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 UA = "Mozilla/5.0 (compatible; nse-day-trader/%s)" % VERSION
 PAUSE, BACKOFF = 0.4, 5.0
 IST = datetime.timedelta(hours=5, minutes=30)

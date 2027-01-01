@@ -7,24 +7,27 @@ description: >-
   when the user says when are TCS results, is anything due this week, is it safe to hold over
   the weekend, RBI policy date, event calendar, results calendar, or before holding any NSE
   stock overnight.
-argument-hint: "[symbols]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-events
 
 A stop does not help when a stock opens far below it the morning after bad results. This skill looks ahead first.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/events.py" update                          # NSE's board-meeting feed -> nse/events.json
-python3 "${CLAUDE_SKILL_DIR}/events.py" update --file FILE               # NSE's CSV, its XML, or market-lab's announcements answer as .json
-python3 "${CLAUDE_SKILL_DIR}/events.py" add TCS 2027-01-12 --what "Q3 results" --time 16:00
-python3 "${CLAUDE_SKILL_DIR}/events.py" check TCS --days 5               # 1 = out the same day
-python3 "${CLAUDE_SKILL_DIR}/events.py" market --days 30
+python3 "SKILL_DIR/events.py" update                          # NSE's board-meeting feed -> nse/events.json
+python3 "SKILL_DIR/events.py" update --file FILE               # NSE's CSV, its XML, or market-lab's announcements answer as .json
+python3 "SKILL_DIR/events.py" add TCS 2027-01-12 --what "Q3 results" --time 16:00
+python3 "SKILL_DIR/events.py" check TCS --days 5               # 1 = out the same day
+python3 "SKILL_DIR/events.py" market --days 30
 ```
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-The feed needs `nse/universe.txt` (`/nse-scanner` universe). When it is unreachable and the market-lab connector is available, call its
+The feed needs `nse/universe.txt` (`/nse-scanner` universe). When it is unreachable and the market-lab MCP server is connected, call its
 `announcements` tool for the stock, save the whole answer to a .json file and pass it with `--file`.
 
 What our test on 495 stocks and 6,619 results days showed (January 2027): same-day trades on results days did no worse than others. Holding
@@ -50,5 +53,5 @@ Never say a stock is safe because nothing was found, and never guess which way a
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

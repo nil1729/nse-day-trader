@@ -27,7 +27,7 @@ Do not run it again with new stops and targets until the answer looks nice. That
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-timemachine` | Replays your saved plan |
 | "What are the odds on this trade?" | The same |

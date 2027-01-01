@@ -13,7 +13,7 @@
 Listed companies must report important news to the exchange: results, board meetings, big orders, deals, fund raising, resignations and
 legal trouble. This skill reads that official feed, keeps the stocks you watch, and hides what you have already seen.
 
-Ask Claude and it also searches the press, and tells you which facts come from a filing and which from a newspaper.
+If your AI app can search the web, it also searches the press, and tells you which facts come from a filing and which from a newspaper.
 
 ## When to use it
 
@@ -25,7 +25,7 @@ For dates that are still ahead, use [`/nse-events`](nse-events.md).
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-news` | Checks your watchlist, your plan and your open trades |
 | "Any news on RELIANCE?" | Filings plus press headlines for one stock |

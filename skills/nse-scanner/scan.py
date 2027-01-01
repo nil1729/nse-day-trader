@@ -365,7 +365,7 @@ def cmd_doctor(a):
             print("  FAIL  %-26s %s" % (name, e))
     print("%d of %d sources answered." % (len(tests) - bad, len(tests)))
     if bad:
-        print("In a Claude chat, the site must be allowed under Settings > Capabilities. For NSE files you can also "
+        print("If your AI app blocks internet access for commands, allow these sites in its settings. For NSE files you can also "
               "download them in a browser and pass --file.")
     return 1 if bad else 0
 

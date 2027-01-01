@@ -24,7 +24,7 @@ It only looks for buys. It never places an order.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-entry watch RELIANCE` | Checks after every bar and stops when it triggers |
 | "Has RELIANCE broken out?" | Checks once |

@@ -24,7 +24,7 @@ Never use it to move a stop further away once you are in the trade.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-exit` | Plans the exits for the entry you just got |
 | "Put my stop at the low of the range" | Uses a wider stop |

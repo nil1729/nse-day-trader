@@ -8,7 +8,8 @@ description: >-
   the same day. Use when the user says are promoters buying, insider trading disclosures, bulk
   deals today, block deals, who bought this stock, what are big investors buying, or is any FII
   selling.
-argument-hint: "[deals | new | read] [symbols]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-insider
@@ -16,13 +17,15 @@ argument-hint: "[deals | new | read] [symbols]"
 Indian politicians do not publish their trades, so there is no Pelosi list here. Two groups must disclose: company insiders, and
 anyone behind a bulk deal (over 0.5% of a company's shares) or a block deal.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/insider.py" deals                      # last session's bulk and block deals, biggest first
-python3 "${CLAUDE_SKILL_DIR}/insider.py" deals --symbols RELIANCE --min-cr 5
-python3 "${CLAUDE_SKILL_DIR}/insider.py" deals --client "SOCIETE GENERALE"
-python3 "${CLAUDE_SKILL_DIR}/insider.py" new                        # insider filings not seen before
-python3 "${CLAUDE_SKILL_DIR}/insider.py" new --company "Ravindra Energy" --market-only
-python3 "${CLAUDE_SKILL_DIR}/insider.py" read FILE_OR_LINK          # one filing
+python3 "SKILL_DIR/insider.py" deals                      # last session's bulk and block deals, biggest first
+python3 "SKILL_DIR/insider.py" deals --symbols RELIANCE --min-cr 5
+python3 "SKILL_DIR/insider.py" deals --client "SOCIETE GENERALE"
+python3 "SKILL_DIR/insider.py" new                        # insider filings not seen before
+python3 "SKILL_DIR/insider.py" new --company "Ravindra Energy" --market-only
+python3 "SKILL_DIR/insider.py" read FILE_OR_LINK          # one filing
 ```
 
 ## How to read it
@@ -32,9 +35,9 @@ python3 "${CLAUDE_SKILL_DIR}/insider.py" read FILE_OR_LINK          # one filing
 - **Same client on both sides** is a trading firm, not an investor. Those rows are hidden unless `--traders`.
 - **It is late.** Bulk deals come out after the close, insider trades days later. Always say how late.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-The market-lab connector, when available, has `insider_trades` and `bulk_deals` with older dates. Pass on their warnings word for word.
+The market-lab MCP server, when connected, has `insider_trades` and `bulk_deals` with older dates. Pass on their warnings word for word.
 
 ## Steps
 
@@ -55,5 +58,5 @@ Only report people named in these public filings, in their role there; never dig
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

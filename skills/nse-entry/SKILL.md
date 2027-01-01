@@ -7,7 +7,8 @@ description: >-
   writes nse/entry.json. Long side only, never places an order. Use when the user says tell me when
   to get in, watch RELIANCE, has it broken out, did it break the opening range, time my entry on an
   Indian stock, check my watchlist, or after nse-scanner and before nse-exit.
-argument-hint: "[SYMBOL] [--setup orb|level]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-entry
@@ -15,21 +16,23 @@ argument-hint: "[SYMBOL] [--setup orb|level]"
 Turns a setup into one moment: the bar that confirms it. A price that pokes above the high mid-bar is not an entry. A bar that
 closes above it is.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/entry.py" check RELIANCE --write       # 15-minute opening range, 5-minute bars
-python3 "${CLAUDE_SKILL_DIR}/entry.py" check RELIANCE --setup level --level 1250
-python3 "${CLAUDE_SKILL_DIR}/entry.py" check RELIANCE --min-volume-x 1.5
-python3 "${CLAUDE_SKILL_DIR}/entry.py" watch RELIANCE --until 14:30 # one line per closed bar, stops on the trigger
-python3 "${CLAUDE_SKILL_DIR}/entry.py" watchlist                    # every match in nse/watchlist.json
+python3 "SKILL_DIR/entry.py" check RELIANCE --write       # 15-minute opening range, 5-minute bars
+python3 "SKILL_DIR/entry.py" check RELIANCE --setup level --level 1250
+python3 "SKILL_DIR/entry.py" check RELIANCE --min-volume-x 1.5
+python3 "SKILL_DIR/entry.py" watch RELIANCE --until 14:30 # one line per closed bar, stops on the trigger
+python3 "SKILL_DIR/entry.py" watchlist                    # every match in nse/watchlist.json
 ```
 
 The rule: the opening range is 9:15 to 9:30; the trigger is the first completed bar after it that closes above the high; its
 time is the bar's close and its price is that close. Entries count only between `no_entries_before` (09:30) and
 `no_entries_after` (14:30). Yahoo reports zero volume for NSE's 9:15 bar, so the volume check averages the other range bars.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-When Yahoo cannot be reached and the market-lab connector is available, call its `price_bars` tool for the stock, save the answer
+When Yahoo cannot be reached and the market-lab MCP server is connected, call its `price_bars` tool for the stock, save the answer
 unchanged as `nse/charts/SYMBOL.json`, and pass `--offline nse/charts`.
 
 ## Steps
@@ -55,5 +58,5 @@ Never call an entry before the bar closes, never move the level afterwards, and 
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

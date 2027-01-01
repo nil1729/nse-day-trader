@@ -27,7 +27,7 @@ It also holds your rules file, `nse/config.json`, and compares what the same tra
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-budget` | Sizes the saved plan |
 | "I only want to risk ₹500 a trade" | Sets that rule for you |

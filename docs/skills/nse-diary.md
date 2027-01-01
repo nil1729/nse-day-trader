@@ -22,7 +22,7 @@ Later, `review` groups your trades by setup, hour, weekday, exit or stock, alway
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-diary write RELIANCE` | Asks you the two questions |
 | `/nse-diary import` | Brings in finished paper trades |

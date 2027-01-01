@@ -7,7 +7,7 @@
     python3 news.py --file Online_announcements.xml --no-prices
 
 Source: NSE's public announcements feed (official filings, not press stories). It names companies, not
-symbols, so names are matched through nse/universe.txt (scan.py universe). Press headlines are Claude's
+symbols, so names are matched through nse/universe.txt (scan.py universe). Press headlines are the AI app's
 job, with web search. Exit code 0 when there is something new, 1 when there is not.
 """
 import argparse

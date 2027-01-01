@@ -24,7 +24,7 @@ It is little use for a trade that ends the same day.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-analyst TCS` | Shows the quarters and explains the change |
 | "Compare margins of TCS and INFY" | Puts them side by side |

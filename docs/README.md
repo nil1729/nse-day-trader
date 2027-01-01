@@ -1,6 +1,6 @@
 # Guides
 
-[Home](../README.md)
+[Home](../README.md) · [Install](install.md)
 
 One page for each skill: what it is, when to use it, how to use it, how to read its answer, and how it helps. Each page opens with a short
 animation made from the tool's real output.

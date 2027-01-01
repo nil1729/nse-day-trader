@@ -7,19 +7,22 @@ description: >-
   rupees and can split a budget across a list of stocks. Places nothing. Use when the user says how
   many shares, size this trade, I have 1 lakh, I only want to risk 500 rupees a trade, set my
   trading rules, or after nse-exit writes a plan.
-argument-hint: "[budget in rupees]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal.
 ---
 
 # nse-budget
 
 The stop decides the size: the further away it is, the fewer shares.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/size.py" --write                       # nse/plan.json -> nse/orders.json (a limit order at the entry)
-python3 "${CLAUDE_SKILL_DIR}/size.py" --limit 1224 --write
-python3 "${CLAUDE_SKILL_DIR}/size.py" --market --write
-python3 "${CLAUDE_SKILL_DIR}/size.py" --weights RELIANCE=40,TCS=35,SBIN=25   # split a holding budget, writes no order
-python3 "${CLAUDE_SKILL_DIR}/size.py" --brokers                     # the same trade at each broker
+python3 "SKILL_DIR/size.py" --write                       # nse/plan.json -> nse/orders.json (a limit order at the entry)
+python3 "SKILL_DIR/size.py" --limit 1224 --write
+python3 "SKILL_DIR/size.py" --market --write
+python3 "SKILL_DIR/size.py" --weights RELIANCE=40,TCS=35,SBIN=25   # split a holding budget, writes no order
+python3 "SKILL_DIR/size.py" --brokers                     # the same trade at each broker
 ```
 
 ## Setting the rules (once)
@@ -37,7 +40,7 @@ If `nse/config.json` does not exist, copy `config.example.json` from this folder
   counted in reports. Never raise the size or the number of trades to reach it.
 - `paper`: leave it true.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
 
 ## Steps
@@ -57,5 +60,5 @@ Never count the broker's intraday leverage as the user's money, and never say wh
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

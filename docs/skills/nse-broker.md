@@ -26,7 +26,7 @@ For live trading it only **prints** the fields for your broker's own connector. 
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-broker` | Shows the ticket and asks yes or no |
 | "How are my paper trades doing?" | Updates and reports them |

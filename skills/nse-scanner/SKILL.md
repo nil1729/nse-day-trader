@@ -8,19 +8,22 @@ description: >-
   Use when the user says scan the Indian market, scan NSE, find me setups, Nifty 500 breakouts,
   what is breaking out today, opening range breakouts, oversold NSE stocks, pre-market scan, build
   my watchlist, or at the start of an Indian trading day.
-argument-hint: "[universe | daily | orb] [--at HH:MM]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-scanner
 
 Reads hundreds of free NSE charts and lists the ones that match a rule. A match is a chart that fits a rule, not a stock to buy.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/scan.py" doctor                        # first time: which data sources answer
-python3 "${CLAUDE_SKILL_DIR}/scan.py" universe                      # Nifty 500 -> nse/universe.txt (--all for every EQ stock)
-python3 "${CLAUDE_SKILL_DIR}/scan.py" daily                         # before 9:15 AM -> nse/watchlist.json
-python3 "${CLAUDE_SKILL_DIR}/scan.py" orb                           # after 9:35 AM -> nse/watchlist.json
-python3 "${CLAUDE_SKILL_DIR}/scan.py" orb --at 10:15 --symbols RELIANCE,TCS
+python3 "SKILL_DIR/scan.py" doctor                        # first time: which data sources answer
+python3 "SKILL_DIR/scan.py" universe                      # Nifty 500 -> nse/universe.txt (--all for every EQ stock)
+python3 "SKILL_DIR/scan.py" daily                         # before 9:15 AM -> nse/watchlist.json
+python3 "SKILL_DIR/scan.py" orb                           # after 9:35 AM -> nse/watchlist.json
+python3 "SKILL_DIR/scan.py" orb --at 10:15 --symbols RELIANCE,TCS
 ```
 
 Flags: `--min-price 50`, `--min-value-cr` (crore rupees traded: daily 10, orb 2), `--or-minutes 15`, `--max-confirm 100`,
@@ -40,9 +43,9 @@ Exit code 0 = found something, 1 = nothing found or could not run (the reason is
 `universe` keeps EQ-series stocks and drops BE/BZ (trade-to-trade, no intraday), 2% and 5% price bands, and anything with an
 NSE surveillance remark (GSM, ASM, ESM). A blank band in the file means "No Band": an F&O stock.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-When Yahoo cannot be reached and the market-lab connector is available, use its `scan_breakouts` tool instead of `scan.py`: same rules,
+When Yahoo cannot be reached and the market-lab MCP server is connected, use its `scan_breakouts` tool instead of `scan.py`: same rules,
 and it leaves out stocks NSE restricts. Tell the user the rule's record before anything else: breakouts lost money after charges.
 
 ## Steps
@@ -63,5 +66,5 @@ Never call a match a buy, never say the data is real time (Yahoo is unofficial a
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

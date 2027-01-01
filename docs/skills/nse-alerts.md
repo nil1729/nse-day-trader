@@ -23,7 +23,7 @@ It also knows the market's clock: NSE hours and the holidays of 2026 and 2027.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-alerts add from my plan` | Sets the stop, target and time alerts |
 | "Tell me if RELIANCE goes above 1,250" | Adds one alert |

@@ -8,23 +8,26 @@ description: >-
   BLOCK with the reason. Selling what you hold is never blocked by day limits. Use when the user
   says check my order, is this safe, does this break my rules, how much have I risked today, or
   always before nse-broker.
-argument-hint: "[path to orders.json]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal.
 ---
 
 # nse-risk
 
 The gate between a proposal and the broker. A BLOCK is final for that order.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/check.py"                              # nse/orders.json -> nse/state/risk.json
-python3 "${CLAUDE_SKILL_DIR}/check.py" --no-write                   # look without recording
+python3 "SKILL_DIR/check.py"                              # nse/orders.json -> nse/state/risk.json
+python3 "SKILL_DIR/check.py" --no-write                   # look without recording
 ```
 
 An **entry** must pass everything. An **exit** (selling shares you hold) is checked for format and quantity only; every other rule
 becomes a warning, because getting out must always be possible. The daily loss counts the full max loss of every entry placed
 today, win or lose. Orders in one file are checked together. Verdicts carry a fingerprint of the exact order and count for 15 minutes.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
 
 Loss pauses stop new entries, never exits: after 3 losses in a row for the rest of that day and the next trading day
@@ -54,5 +57,5 @@ Never edit an order to make it pass, never loosen a limit, and never treat a PAS
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.
