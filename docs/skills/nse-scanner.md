@@ -33,7 +33,7 @@ Do not use it to be told what to buy. It finds charts, and you choose.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-scanner universe` | Builds your list from the Nifty 500 |
 | `/nse-scanner daily` | Lists setups before the market opens |

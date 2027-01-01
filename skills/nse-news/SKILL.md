@@ -8,26 +8,29 @@ description: >-
   RELIANCE, why is this stock moving, NSE announcements, corporate announcements, morning briefing
   for Indian markets, is there a board meeting, did anything break, or after nse-scanner finds
   setups.
-argument-hint: "[symbols]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-news
 
 A chart can look perfect the morning before results. This skill checks what the company told the exchange before a setup becomes a trade.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/news.py"                               # watchlist + plan + portfolio, only what is new
-python3 "${CLAUDE_SKILL_DIR}/news.py" --symbols RELIANCE TCS --hours 48
-python3 "${CLAUDE_SKILL_DIR}/news.py" --all                         # include items already shown
+python3 "SKILL_DIR/news.py"                               # watchlist + plan + portfolio, only what is new
+python3 "SKILL_DIR/news.py" --symbols RELIANCE TCS --hours 48
+python3 "SKILL_DIR/news.py" --all                         # include items already shown
 ```
 
 Needs `nse/universe.txt` (run `/nse-scanner` universe): the NSE feed names companies, not symbols. A name that could be two
 companies is never guessed. Items marked `!` are results, deals, fund raising, legal trouble or a trading halt. `MOVING` marks
 a stock 3% or more from yesterday's close. State is kept in `nse/state/news.json`.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-When the feed is unreachable or INCOMPLETE and the market-lab connector is available, use its `announcements` tool. Read what an
+When the feed is unreachable or INCOMPLETE and the market-lab MCP server is connected, use its `announcements` tool. Read what an
 "order" is before calling it good news: an order from a tax office is a demand.
 
 ## Steps
@@ -50,5 +53,5 @@ Never act on a headline, never invent or round up a story, and never predict the
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

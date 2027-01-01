@@ -24,7 +24,7 @@ It warns. It never blocks.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-events HDFCBANK` | Checks one stock |
 | "Is it safe to hold TCS over the weekend?" | Lists what is due. It never says "safe" |

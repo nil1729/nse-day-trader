@@ -4,7 +4,7 @@
 
 ## Try it offline
 
-No network and no Claude needed. This replays one real session (RELIANCE, 31 December 2026) from the test data. Run it from the
+No network and no AI app needed. This replays one real session (RELIANCE, 31 December 2026) from the test data. Run it from the
 repo folder; `$NOW` pins the clock.
 
 ```bash
@@ -28,8 +28,9 @@ The tests run offline. They also check the guides: a quoted line, option or link
 update its guide and run `python3 docs/make_gifs.py` (needs `pip install pillow`). `tests/mutate.py` breaks the code on purpose and reports how many breaks the tests catch.
 
 ```
-.claude-plugin/          plugin and marketplace manifests
-skills/nse-*/SKILL.md    instructions Claude follows
+.claude-plugin/          plugin and marketplace manifests, for Claude
+AGENTS.md                short instructions for any AI app that opens this folder
+skills/nse-*/SKILL.md    instructions the AI app follows
 skills/nse-*/*.py        the tool for that skill
 skills/nse-*/nse.py      shared engine: calendar, ticks, charges, data readers
 docs/                    a guide and an animation for each skill, and the scripts that make them

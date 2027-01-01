@@ -7,28 +7,31 @@ description: >-
   quarters, then checks them against the company's filed results. Use when the user says how were
   TCS results, analyse Q2 results, is profit growing, compare margins, sum up the concall, when are
   results due, or before trading an Indian stock around its results.
-argument-hint: "[symbols]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-analyst
 
 Lines the quarters up and says plainly what changed.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/facts.py" TCS
-python3 "${CLAUDE_SKILL_DIR}/facts.py" RELIANCE TCS SBIN --metrics  # also saves nse/metrics.json
+python3 "SKILL_DIR/facts.py" TCS
+python3 "SKILL_DIR/facts.py" RELIANCE TCS SBIN --metrics  # also saves nse/metrics.json
 ```
 
 The table is Yahoo's copy of the filed numbers: free, unofficial, about five quarters, and it sometimes misses one. The tool names
 the missing quarter and prints n/a instead of guessing. Indian fiscal years: Q2 FY27 is July to September 2026.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
 
 ## Steps
 
 1. Run it for the stock. If it prints OUT OF DATE, names a missing quarter, or says the company reports in dollars, do not
-   present its last column as the latest results. When the market-lab connector is available, use its `company_research` tool:
+   present its last column as the latest results. When the market-lab MCP server is connected, use its `company_research` tool:
    its quarters come from NSE filings, in crore rupees. Its income includes other income, so never mix the two in one row.
 2. For the latest quarter, open the company's own results (the filing linked by `/nse-news`, or its investor-relations page found by
    web search) and check revenue and net profit. If a year-ago quarter is missing, take it from that PDF, which always shows it.
@@ -47,5 +50,5 @@ Never call a stock cheap, expensive, a buy or a sell, and never fill in a number
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

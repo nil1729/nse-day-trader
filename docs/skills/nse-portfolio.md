@@ -25,7 +25,7 @@ Day trades belong to [`/nse-risk`](nse-risk.md).
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-portfolio check` | Checks the holdings on file |
 | "Import my holdings" | Reads the CSV from your broker |

@@ -26,7 +26,7 @@ It gives you a reason to look closer. It is not a signal to copy.
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-insider deals` | The last session's bulk and block deals |
 | "Are promoters buying RELIANCE?" | Insider filings for one stock |

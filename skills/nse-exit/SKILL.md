@@ -7,18 +7,21 @@ description: >-
   charges and the win rate the plan needs to break even, and refuses stops that make no sense.
   Writes nse/plan.json. Use when the user says where is my stop, set my stop loss and target, plan
   the exit, what is my risk reward, or right after nse-entry triggers.
-argument-hint: "[--stop or-mid|or-low|price:X|pct:X|atr:K] [--target 2R|price:X]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal.
 ---
 
 # nse-exit
 
 Decides how a trade ends before it starts. The stop is where the setup has failed; the target is what you came for.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/exit.py" plan --write                  # from nse/entry.json: midpoint stop, 2R target
-python3 "${CLAUDE_SKILL_DIR}/exit.py" plan --stop or-low --target 1.5R --write
-python3 "${CLAUDE_SKILL_DIR}/exit.py" plan --symbol RELIANCE --entry 1223.50 --or-high 1223 --or-low 1215.70 --time "9:45 AM"
-python3 "${CLAUDE_SKILL_DIR}/exit.py" show
+python3 "SKILL_DIR/exit.py" plan --write                  # from nse/entry.json: midpoint stop, 2R target
+python3 "SKILL_DIR/exit.py" plan --stop or-low --target 1.5R --write
+python3 "SKILL_DIR/exit.py" plan --symbol RELIANCE --entry 1223.50 --or-high 1223 --or-low 1215.70 --time "9:45 AM"
+python3 "SKILL_DIR/exit.py" show
 ```
 
 A stop rounds down to the tick (NSE: 1 paisa under ₹250, 5 paise to ₹1,000, 10 paise to ₹5,000, then 50 paise, ₹1 and ₹5).
@@ -26,9 +29,9 @@ NSE fixes a stock's tick from an earlier closing price, so within 15% under a bo
 Flat by 15:05 IST by default and never later than 15:10: trading runs to 3:30 PM, but brokers square
 off intraday positions from around 3:10 PM.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-When Yahoo cannot be reached and the market-lab connector is available, call its `price_bars` tool for the stock, save the answer
+When Yahoo cannot be reached and the market-lab MCP server is connected, call its `price_bars` tool for the stock, save the answer
 unchanged as `nse/charts/SYMBOL.json`, and pass `--offline nse/charts`.
 
 ## Steps
@@ -54,5 +57,5 @@ Never widen a stop once the trade is on, and never call a stop a guarantee: gaps
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

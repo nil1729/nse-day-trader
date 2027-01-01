@@ -25,7 +25,7 @@ Selling what you hold is never blocked by these limits. You must always be able 
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-risk` | Checks the order you just sized |
 | "Does this break my rules?" | The same |

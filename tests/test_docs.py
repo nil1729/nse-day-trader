@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "docs"))
 import demo  # noqa: E402
 GUIDES = sorted(glob.glob(os.path.join(ROOT, "docs", "skills", "*.md")))
-PAGES = GUIDES + [os.path.join(ROOT, "docs", n + ".md") for n in ("rules", "how-it-works", "development")] + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
+PAGES = GUIDES + [os.path.join(ROOT, "docs", n + ".md") for n in ("install", "rules", "how-it-works", "development")] + [os.path.join(ROOT, "AGENTS.md")] + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
 SKILLS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "skills", "nse-*")))
 
 
@@ -35,6 +35,15 @@ class Guides(unittest.TestCase):
         top = read(PAGES[-1]).split("\n## ")[0]
         for t in [top, read(PAGES[-2])] + [read(p) for p in GUIDES] + [read(os.path.join(ROOT, ".claude-plugin", f + ".json")) for f in ("plugin", "marketplace")]:
             t = " ".join(t.replace(">", " ").split()).lower(); self.assertIn("for learning and research only", t); self.assertIn("invest at your own risk", t)
+
+    def test_skills_follow_the_open_standard(self):
+        """Any app must be able to use them: only standard header fields, and no path that one app alone fills in."""
+        agents = read(os.path.join(ROOT, "AGENTS.md"))
+        for s in SKILLS:
+            t = read(os.path.join(ROOT, "skills", s, "SKILL.md")); head = t.split("---")[1]
+            self.assertLessEqual(set(re.findall(r"^([a-z-]+):", head, re.M)), {"name", "description", "license", "compatibility", "metadata", "allowed-tools"}, s)
+            self.assertNotIn("CLAUDE_", t, s); self.assertIn("`SKILL_DIR` is the folder that holds this file", t, s); self.assertIn("`%s`" % s, agents)
+            for name in re.findall(r"SKILL_DIR/([\w.]+)", t): self.assertTrue(os.path.exists(os.path.join(ROOT, "skills", s, name)), (s, name))
 
     def test_links_and_headings_exist(self):
         for p in PAGES:

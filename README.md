@@ -1,9 +1,11 @@
 # NSE Day Trader
 
-**Fifteen Claude skills that help you plan, check and practise trades on India's National Stock Exchange, with brokerage and taxes counted in every
-number.**
+**Fifteen skills for your AI assistant that help you plan, check and practise trades on India's National Stock Exchange, with brokerage and taxes
+counted in every number.**
 
-Say "find me breakouts" or "how many shares can I buy?" and Claude runs the numbers. You start with pretend money on real prices.
+Say "find me breakouts" or "how many shares can I buy?" and your AI app runs the numbers. You start with pretend money on real prices.
+
+**Works with** Claude, OpenAI Codex, Gemini CLI, Cursor, GitHub Copilot and other apps that read [Agent Skills](https://agentskills.io).
 
 > **Disclaimer: for learning and research only. Invest at your own risk.** You can lose some or all of your money. Nothing here is investment
 > advice or a recommendation to buy or sell. Read the [full disclaimer](#disclaimer).
@@ -29,7 +31,7 @@ odds are examples.*
 
 ## Things to ask
 
-| Ask Claude | What you get |
+| Ask | What you get |
 | --- | --- |
 | "Scan the NSE for opening-range breakouts" | A short list of charts that fit the rule |
 | "I have ₹1 lakh and want to risk ₹500 a trade. Set my rules" | Your limits, saved and used from then on |
@@ -39,31 +41,35 @@ odds are examples.*
 
 ## Install
 
+**Codex, Gemini CLI, Cursor, GitHub Copilot, Claude Code and others**
+
+One command. It asks which of your apps to install for, and needs [Node.js](https://nodejs.org):
+
+```bash
+npx skills add riki-nitdgp/nse-day-trader --skill '*' -g
+```
+
 **Claude on the web or desktop**
 
-1. Open **Plugins** in the sidebar. Some accounts show **Customize**, then **Plugins**.
-2. Choose **Add**, then **Add marketplace**, and enter `riki-nitdgp/nse-day-trader`.
-3. Add **nse-day-trader** from the list.
-4. Let it reach the price sites. In **Settings**, then **Capabilities**, turn on **Use the internet while making files** (some accounts call it
-   **Allow network egress**). Under **Allowed websites**, add the [three addresses it uses](#what-it-connects-to-and-what-it-keeps). Then start a
-   new chat. This needs a paid plan, and on Team and Enterprise plans an Owner sets it.
+Open **Plugins**, choose **Add**, then **Add marketplace**, enter `riki-nitdgp/nse-day-trader`, and add **nse-day-trader**.
 
-**Claude Code**
+**Then, in every app**
 
-```
-/plugin marketplace add riki-nitdgp/nse-day-trader
-/plugin install nse-day-trader@nse-day-trader
-```
+1. Let it reach the [three price sites](#what-it-connects-to-and-what-it-keeps). Many apps block internet access for commands until you allow it.
+2. Ask it to "run the nse-scanner doctor". It tries each data source once and prints `OK` or `FAIL`.
 
-Then ask Claude to "run the nse-scanner doctor". It tries each data source once and prints `OK` or `FAIL`.
+The [install guide](docs/install.md) has the steps for each app, and a way without Node.js.
 
-Skills from a plugin carry its name in front: `/nse-day-trader:nse-scanner`. The short names are used below.
+**How to call a skill:** type `/nse-scanner` in most apps, or `$nse-scanner` in Codex. Claude plugins add a name in front: `/nse-day-trader:nse-scanner`. You can
+also just ask in your own words.
+
+> You need an app that can run commands, with Python 3.8 or newer. A plain chat window cannot run the tools.
 
 ## Your first day
 
 Work in one folder of your own, and stay on paper.
 
-| When (India time) | Say to Claude |
+| When (India time) | Ask your AI app |
 | --- | --- |
 | The evening before | "Set my trading rules", then `/nse-scanner universe` |
 | After 9:35 AM | `/nse-scanner orb`, then pick **one** stock |
@@ -279,19 +285,19 @@ internet address.
 **Files.** Your rules, paper trades, diary and holdings are saved as plain files in an `nse/` folder where you work. They stay until you delete them.
 The scripts upload nothing. There are no accounts, no analytics and no ads.
 
-**Claude.** What you type, and what the tools print, is part of your chat with Claude, under Anthropic's own privacy terms. Claude may also search the web for
+**Your AI app.** What you type, and what the tools print, goes to the company behind your AI app, under its own privacy terms. The app may also search the web for
 headlines. If you connect a broker, or the optional [market-lab](https://github.com/heysanjeevv/market-lab) server, their own terms apply.
 
 Never put an API key, PIN or password in a chat or a file here. The skills never ask for one. Made for adults only.
 
 ## Before any real order
 
-No script here can place an order. For live trading, `/nse-broker` prints the order fields, and your broker's own Claude connector sends them. Every
+No script here can place an order. For live trading, `/nse-broker` prints the order fields, and your broker's own MCP server sends them. Every
 time, all five must be true:
 
 1. `/nse-risk` passed that exact order in the last 15 minutes.
 2. You typed `yes` for that one order. "ok" and "yes to all" are refused.
-3. You approved the broker connector's own permission card.
+3. You approved it in your AI app's own permission prompt. Never use live trading in an app set to run things without asking.
 4. You set `"paper": false` yourself.
 5. Your paper record shows 50 finished trades and a profit after charges.
 
@@ -309,14 +315,15 @@ There is more in [known limits](docs/how-it-works.md#known-limits).
 
 | Problem | Try this |
 | --- | --- |
-| `could not reach …` in the Claude app | Do step 4 of [Install](#install), then start a new chat |
-| The NSE refuses a download | Open the link the tool prints, save the file, and give it to Claude |
+| `could not reach …` | Allow the price sites in your AI app: see the [install guide](docs/install.md#let-it-reach-the-price-sites) |
+| The app does not use the skill | Call it by name: `/nse-scanner`, or `$nse-scanner` in Codex |
+| The NSE refuses a download | Open the link the tool prints, save the file, and give it to your AI app |
 | `no nse/universe.txt` | Run `/nse-scanner universe` once |
 | Results differ from your broker | Your broker's price and contract note are the ones that count |
 
 Found a bug or a safety problem? [Open an issue](https://github.com/riki-nitdgp/nse-day-trader/issues). Leave out account numbers and holdings.
 
-**More to read:** [Guides](docs/README.md) · [All the rules](docs/rules.md) · [How it works](docs/how-it-works.md) · [Development](docs/development.md)
+**More to read:** [Install](docs/install.md) · [Guides](docs/README.md) · [All the rules](docs/rules.md) · [How it works](docs/how-it-works.md) · [Development](docs/development.md)
 
 ## Disclaimer
 
@@ -333,4 +340,4 @@ This project is for **learning and research only**. If you trade or invest, you 
 
 ## License
 
-[MIT License](LICENSE). Not affiliated with the NSE, SEBI, Anthropic, Yahoo or any broker named here.
+[MIT License](LICENSE). Not affiliated with the NSE, SEBI, Yahoo, or any AI company or broker named here.

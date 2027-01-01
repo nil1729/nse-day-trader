@@ -8,21 +8,24 @@ description: >-
   close above the 200-day average with a low RSI. Use when the user says backtest this strategy,
   does this rule work, test my idea, does RSI work on Indian stocks, or before anyone trades a
   rule from a video or a tip.
-argument-hint: "[rule or built-in name]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-lab
 
 Most rules look good until charges, luck and the rising market are taken out. This skill takes them out.
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/lab.py" rules                                   # built-in rules and every word a rule can use
-python3 "${CLAUDE_SKILL_DIR}/lab.py" get --limit 100                          # 5 years of daily prices into nse/lab-data
-python3 "${CLAUDE_SKILL_DIR}/lab.py" test --rule breakout
-python3 "${CLAUDE_SKILL_DIR}/lab.py" test --entry "rsi(2) < 10 and close > sma(200)" --stop 2atr --target 2r --hold 10
+python3 "SKILL_DIR/lab.py" rules                                   # built-in rules and every word a rule can use
+python3 "SKILL_DIR/lab.py" get --limit 100                          # 5 years of daily prices into nse/lab-data
+python3 "SKILL_DIR/lab.py" test --rule breakout
+python3 "SKILL_DIR/lab.py" test --entry "rsi(2) < 10 and close > sma(200)" --stop 2atr --target 2r --hold 10
 ```
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
 Prices can also come from market-lab: save each daily `price_bars` answer as `nse/lab-data/SYMBOL.json`. Use 50 stocks or more. The rule is
 read as a small list of allowed words, never run as code.
@@ -47,5 +50,5 @@ Never call a rule proven, never hide the tries that failed, and never quote the 
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

@@ -7,7 +7,8 @@ description: >-
   verdict. Use when the user says run the time machine, replay this trade, what are the odds,
   simulate this trade, backtest this setup on NSE, how often does this work, or after nse-exit
   writes a plan and before nse-budget.
-argument-hint: "[path to plan.json]"
+license: MIT
+compatibility: Needs Python 3.8 or newer and a terminal. Downloads public data from Yahoo Finance or nseindia.com.
 ---
 
 # nse-timemachine
@@ -17,11 +18,13 @@ than trades with bad odds. The tool is useful for one thing: seeing what charges
 
 Asks one question before any money is at risk: if today behaves like this stock's last 60 days, does this plan pay after charges?
 
+In the commands below, `SKILL_DIR` is the folder that holds this file. Put its full path there.
+
 ```bash
-python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --write            # nse/plan.json, 10,000 replays to the flat-by time, seed 19
-python3 "${CLAUDE_SKILL_DIR}/timemachine.py" run --until 14:30 --seed 7
-python3 "${CLAUDE_SKILL_DIR}/timemachine.py" chart                  # text fan chart of the saved run
-python3 "${CLAUDE_SKILL_DIR}/timemachine.py" backtest --limit 100   # the rule on 100 random stocks from nse/universe.txt
+python3 "SKILL_DIR/timemachine.py" run --write            # nse/plan.json, 10,000 replays to the flat-by time, seed 19
+python3 "SKILL_DIR/timemachine.py" run --until 14:30 --seed 7
+python3 "SKILL_DIR/timemachine.py" chart                  # text fan chart of the saved run
+python3 "SKILL_DIR/timemachine.py" backtest --limit 100   # the rule on 100 random stocks from nse/universe.txt
 ```
 
 It keeps full sessions only (72 bars, 9:15 to 3:15), draws each bar from the same time of day in the past, and counts a bar that
@@ -31,9 +34,9 @@ are taken off every result. It refuses with under 20 full sessions.
 The verdict compares the target's share of the replays that hit a side with the share needed after charges: under 5 points apart
 is close to break-even, 5 to 15 leans, more is strong.
 
-`${CLAUDE_SKILL_DIR}` is this skill's folder. Run the tools from the user's project folder: every file lands in `nse/` there.
+Run the tools from the user's project folder: every file lands in `nse/` there.
 If a site cannot be reached, say so plainly and never fill in a price from memory.
-When Yahoo cannot be reached and the market-lab connector is available, call its `price_bars` tool for the stock, save the answer
+When Yahoo cannot be reached and the market-lab MCP server is connected, call its `price_bars` tool for the stock, save the answer
 unchanged as `nse/charts/SYMBOL.json`, and pass `--offline nse/charts`.
 
 ## Backtest: is the rule itself any good?
@@ -62,5 +65,5 @@ Never round a coin flip up into an edge, and never quote the before-charges numb
   market lost money in FY23. Never promise a profit or a winning trade.
 - Paper trading is the default (`"paper": true`). Going live is the user's decision, made by them in their own config.
 - Only `/nse-broker` can lead to an order, and only after `/nse-risk` passed that exact order, the user typed an explicit yes
-  for that one order, and the user approved the broker connector's own permission card.
+  for that one order, and the user approved it in the app's own permission prompt.
 - NSE cash stocks, buys only. No F&O, no short selling, no broker leverage.

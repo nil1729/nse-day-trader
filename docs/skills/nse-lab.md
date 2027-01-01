@@ -29,7 +29,7 @@ It uses daily prices. For opening-range trades, use the `backtest` in [`/nse-tim
 
 ## How to use it
 
-| Say to Claude | What happens |
+| Ask your AI app | What happens |
 | --- | --- |
 | `/nse-lab` | Asks for your idea and turns it into a rule |
 | "Does buying oversold stocks work?" | Tests the built-in `oversold` rule |

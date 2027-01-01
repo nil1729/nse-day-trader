@@ -1,7 +1,7 @@
 {
   "name": "nse-day-trader",
-  "description": "15 Claude skills for the NSE: scan charts, read filings and event dates, time entries and exits, test a strategy after your broker's charges, keep a diary, and paper trade before risking a rupee. For learning and research only, not investment advice. Invest at your own risk.",
-  "version": "1.3.0",
+  "description": "15 skills for the NSE: scan charts, read filings and event dates, time entries and exits, test a strategy after your broker's charges, keep a diary, and paper trade before risking a rupee. For learning and research only, not investment advice. Invest at your own risk.",
+  "version": "1.4.0",
   "author": { "name": "Riki" },
   "license": "MIT",
   "keywords": ["nse", "indian-stock-market", "intraday", "opening-range-breakout", "paper-trading", "backtesting"]
