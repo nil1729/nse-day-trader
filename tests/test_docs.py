@@ -26,9 +26,10 @@ class Guides(unittest.TestCase):
             for h in ("What it is", "When to use it", "How to use it", "How to read the answer", "How it helps", "Good to know"): self.assertIn("\n## %s\n" % h, t, name)
             self.assertRegex(t, r"!\[[^\]]{40,}\]\(\.\./img/%s\.gif\)" % name)                     # the picture is described in words too
 
-    def test_both_readmes_lead_to_every_guide(self):
+    def test_both_readmes_lead_to_every_guide_and_the_main_one_shows_every_gif(self):
         for s in SKILLS:
             self.assertIn("(skills/%s.md)" % s, read(PAGES[-2])); self.assertIn("(docs/skills/%s.md)" % s, read(PAGES[-1]))
+            self.assertIn("(docs/img/%s.gif)" % s, read(PAGES[-1]))
 
     def test_the_disclaimer_is_everywhere(self):
         top = read(PAGES[-1]).split("\n## ")[0]

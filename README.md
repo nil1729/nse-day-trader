@@ -16,6 +16,9 @@ Say "find me breakouts" or "how many shares can I buy?" and Claude runs the numb
 *One trade from start to finish, on real RELIANCE prices. It loses, and a third of the loss is charges. The news step and the past days behind the
 odds are examples.*
 
+**Jump to:** [Install](#install) · [Your first day](#your-first-day) · [The skills](#the-skills) · [See every skill](#see-every-skill) ·
+[Does it work?](#does-the-strategy-work) · [Privacy](#what-it-connects-to-and-what-it-keeps) · [Help](#help) · [Disclaimer](#disclaimer) · [Guides](docs/README.md)
+
 ## Why use it
 
 - **It counts the charges.** Brokerage, STT, stamp duty, GST and fees for Zerodha, Dhan, Groww, Angel One and Upstox.
@@ -102,15 +105,133 @@ Each name opens its guide, with an animation and a worked example.
 | [`/nse-portfolio`](docs/skills/nse-portfolio.md) | Too much in one stock or sector? Risk to your stops, delivery charges at five brokers | Monthly, for what you keep |
 | [`/nse-lab`](docs/skills/nse-lab.md) | Tests a buying rule on years of prices and says PASS or FAIL | Before you trust an idea |
 
-### Two of them at work
+## See every skill
 
-[![Candles set an opening range, stay under it, then one closes above it and the tool says triggered.](docs/img/nse-entry.gif)](docs/skills/nse-entry.md)
+Each animation is drawn from what the tool really prints. Click one to open its guide.
 
-*`/nse-entry` waits for a bar to close above the line. Real RELIANCE prices.*
+### The eight steps of a trade
 
-[![A rule is tested on random prices. Two checks pass, four fail, and the verdict is FAIL.](docs/img/nse-lab.gif)](docs/skills/nse-lab.md)
+#### /nse-scanner
 
-*`/nse-lab` is given prices that move purely by chance. The rule still shows a small profit, and the tool still says FAIL. That is the right answer.*
+Reads hundreds of NSE charts and lists the few that fit a rule you can name.
+
+[![25 small charts are read one by one. Three that closed above their first 15 minutes turn green, and the user picks RELIANCE.](docs/img/nse-scanner.gif)](docs/skills/nse-scanner.md)
+
+*RELIANCE is real. The 24 DEMO charts are made up.*
+
+#### /nse-news
+
+Shows what your companies told the NSE since you last looked, and flags what matters.
+
+[![Five company filings appear. Two are crossed out, one from a company not on the list and one older than 24 hours. A board meeting for results is flagged as important.](docs/img/nse-news.gif)](docs/skills/nse-news.md)
+
+*The companies and filings are made up.*
+
+#### /nse-entry
+
+Watches one stock bar by bar and says the moment your setup is confirmed.
+
+[![Three candles set the opening range. Two more stay under it while the tool says wait. The 9:40 candle closes above the range and the tool says triggered at 9:45 AM.](docs/img/nse-entry.gif)](docs/skills/nse-entry.md)
+
+*Real 5-minute prices of RELIANCE on 31 December 2026.*
+
+#### /nse-exit
+
+Sets the price where you admit you were wrong and the price where you take the profit, before you buy.
+
+[![The chart shows the entry at 1,223.50, then a red zone down to the stop and a green zone up to the target. Two bars show the reward to risk falling from 2.00 to 1.33 after charges.](docs/img/nse-exit.gif)](docs/skills/nse-exit.md)
+
+*Real prices of RELIANCE on 31 December 2026, at 61 shares.*
+
+#### /nse-timemachine
+
+Replays your plan 10,000 times with pieces of the stock's own past days, then takes off the charges.
+
+[![Many price paths spread out from the entry. Most hit the red stop line, fewer reach the green target line. Counters show 26.0 percent target first and 71.2 percent stop first.](docs/img/nse-timemachine.gif)](docs/skills/nse-timemachine.md)
+
+*The entry is real. The 45 past sessions are made-up test data, so never read these odds as real.*
+
+#### /nse-budget
+
+Turns the most you are willing to lose into a number of shares.
+
+[![Four bars show how many shares each limit allows: 205, 61, 65 and 73. The smallest, 61, is highlighted and becomes the size of the trade.](docs/img/nse-budget.gif)](docs/skills/nse-budget.md)
+
+*Real prices of RELIANCE on 31 December 2026, with the default rules and ₹1,00,000.*
+
+#### /nse-risk
+
+Checks every order against your own limits and answers PASS or BLOCK.
+
+[![An order passes ten checks and gets a green PASS stamp. A second order with 90 shares and no stop fails four checks and gets a red BLOCK stamp.](docs/img/nse-risk.gif)](docs/skills/nse-risk.md)
+
+*Order 1 is the example trade. Order 2 is made up to show a block.*
+
+#### /nse-broker
+
+Shows you one order, asks for a clear yes, and runs it as a paper trade on real prices.
+
+[![A ticket for 61 RELIANCE shares asks for a yes. The reply ok is refused and yes is recorded. The price then falls to the stop at 11:35 and the paper trade loses 219.98 rupees.](docs/img/nse-broker.gif)](docs/skills/nse-broker.md)
+
+*Real 5-minute prices of RELIANCE on 31 December 2026. The money is pretend.*
+
+### Skills for any time
+
+#### /nse-alerts
+
+Watches your stop, your target and the clock, and tells you once when something is reached.
+
+[![A price line runs between a green target and a red stop, with a blue dot at each look. At 11:42 the price reaches the stop and the bell rings.](docs/img/nse-alerts.gif)](docs/skills/nse-alerts.md)
+
+*Real 5-minute prices of RELIANCE on 31 December 2026.*
+
+#### /nse-events
+
+Tells you what is due while you would hold a stock, before you buy it.
+
+[![A calendar from 15 January to 5 February shows HDFC Bank results, a market holiday, the US Fed, the Budget and the RBI. Holding for one day meets nothing. Holding three days runs through the results.](docs/img/nse-events.gif)](docs/skills/nse-events.md)
+
+*Real dates for January and February 2027. HDFC Bank's results day comes from press reports of its notice. The Budget date is the usual day, not yet announced.*
+
+#### /nse-diary
+
+Writes down why you bought, then shows what your own record says.
+
+[![A diary page is filled in: why I bought, and what would prove me wrong. The result, minus 219.98 rupees, appears beside it, then a lesson.](docs/img/nse-diary.gif)](docs/skills/nse-diary.md)
+
+*The example trade on real RELIANCE prices, 31 December 2026.*
+
+#### /nse-analyst
+
+Lines up a company's quarters in crore rupees and says plainly what changed.
+
+[![Bars show TCS net profit by quarter. The latest, 13,884 crore, is 4.0 percent above the quarter before. One quarter is missing, so the comparison with last year says n/a.](docs/img/nse-analyst.gif)](docs/skills/nse-analyst.md)
+
+*Real TCS figures from Yahoo's copy of the filed results.*
+
+#### /nse-insider
+
+Shows what company insiders and big traders had to tell the exchange about their own trades.
+
+[![Four large deals are listed. Two from the same firm, one buy and one sell, are crossed out. Then a director's filing shows an ESOP allotment reported three days later.](docs/img/nse-insider.gif)](docs/skills/nse-insider.md)
+
+*The companies, people and deals are made up.*
+
+#### /nse-portfolio
+
+Shows if too much of your money sits in one stock or one sector, and what you lose if every stop is hit.
+
+[![Bars show the share of each holding. EXBANK is at 34 percent, over the 20 percent limit. Two bank stocks together are 46 percent, over the 35 percent sector limit.](docs/img/nse-portfolio.gif)](docs/skills/nse-portfolio.md)
+
+*The holdings are made up.*
+
+#### /nse-lab
+
+Tests a buying rule on years of prices and says PASS or FAIL after six checks.
+
+[![A rule buys at new 20-day highs on random prices. It shows a small profit, but four of six checks fail and the verdict is FAIL.](docs/img/nse-lab.gif)](docs/skills/nse-lab.md)
+
+*40 made-up stocks whose prices moved at random. FAIL is the right answer, because there is nothing to find.*
 
 ## Does the strategy work?
 
@@ -210,9 +331,6 @@ This project is for **learning and research only**. If you trade or invest, you 
 - **You decide.** You are responsible for every order you place, and for following the law and your broker's rules.
 - **No warranty.** The software is provided as it is, under the [MIT License](LICENSE). The authors are not liable for any loss.
 
-## Credits
+## License
 
-The Indian version of [day-trader-skill](https://github.com/Jakeschincariol/day-trader-skill) by Jake Schincariol: same eleven jobs
-and method, with the tools rewritten for the NSE, plus four more. Not affiliated with him, the NSE, SEBI, Yahoo, Dhan or Zerodha.
-
-[MIT License](LICENSE)
+[MIT License](LICENSE). Not affiliated with the NSE, SEBI, Anthropic, Yahoo or any broker named here.
