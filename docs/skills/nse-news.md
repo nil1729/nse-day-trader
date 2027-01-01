@@ -68,3 +68,5 @@ NSE filings for 3 symbols, last 24 hours, 2026-12-31 09:30 IST: 3 new.
 ---
 
 Next: [`/nse-entry`](nse-entry.md), to wait for the right moment.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

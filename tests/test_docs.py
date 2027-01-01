@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "docs"))
 import demo  # noqa: E402
 GUIDES = sorted(glob.glob(os.path.join(ROOT, "docs", "skills", "*.md")))
-PAGES = GUIDES + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
+PAGES = GUIDES + [os.path.join(ROOT, "docs", n + ".md") for n in ("rules", "how-it-works", "development")] + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
 SKILLS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "skills", "nse-*")))
 
 
@@ -29,6 +29,11 @@ class Guides(unittest.TestCase):
     def test_both_readmes_lead_to_every_guide(self):
         for s in SKILLS:
             self.assertIn("(skills/%s.md)" % s, read(PAGES[-2])); self.assertIn("(docs/skills/%s.md)" % s, read(PAGES[-1]))
+
+    def test_the_disclaimer_is_everywhere(self):
+        top = read(PAGES[-1]).split("\n## ")[0]
+        for t in [top, read(PAGES[-2])] + [read(p) for p in GUIDES] + [read(os.path.join(ROOT, ".claude-plugin", f + ".json")) for f in ("plugin", "marketplace")]:
+            t = " ".join(t.replace(">", " ").split()).lower(); self.assertIn("for learning and research only", t); self.assertIn("invest at your own risk", t)
 
     def test_links_and_headings_exist(self):
         for p in PAGES:

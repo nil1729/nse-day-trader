@@ -74,3 +74,5 @@ Strongly toward the stop, after charges: the target has to come first in 43% of 
 ---
 
 Next: [`/nse-budget`](nse-budget.md), to work out how many shares.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

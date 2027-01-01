@@ -66,3 +66,5 @@ TCS, latest Q2 FY27 (ended 2026-09-30), in crore rupees
 ---
 
 Next: [`/nse-insider`](nse-insider.md), to see who is buying and selling.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

@@ -224,9 +224,9 @@ class Honest(unittest.TestCase):
     def test_daily_goal(self):
         run = importlib_load(); j = [{"day": "2027-01-0%d" % i, "trades": [], "charges": 0, "net": n, "account": 0, "nifty_pct": 0} for i, n in ((4, 1200), (5, -50), (6, 999))]
         self.assertIn("Days that made ₹1,000 or more: 1", run.table(j, 10000)); self.assertIn("₹500 or more: 2", run.table(j, 10000, 500)); self.assertNotIn("or more", run.table(j, 10000, 0))
-    def test_every_config_key_is_in_the_example_and_the_readme(self):
+    def test_every_config_key_is_in_the_example_and_the_rules_page(self):
         ex = nse.read_json(os.path.join(ROOT, "skills", "nse-budget", "config.example.json")); self.assertEqual({k for k in nse.DEFAULTS if k not in ex} - {"allow_short"}, set()); self.assertEqual({k: ex[k] for k in ex if ex[k] != nse.DEFAULTS[k]}, {})
-        text = nse.read_text(os.path.join(ROOT, "README.md")); [self.assertIn(k, text) for k in ("pause_after_losses", "daily_goal_inr", "charges_warn_pct", "max_one_stock_pct", "nse-events", "nse-diary", "nse-portfolio", "nse-lab")]
+        text = nse.read_text(os.path.join(ROOT, "docs", "rules.md")); [self.assertIn("`%s`" % k, text) for k in ex if not k.startswith("_")]
 def importlib_load():
     import importlib.util
     s = importlib.util.spec_from_file_location("run_day", os.path.join(ROOT, "paper", "run_day.py")); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m

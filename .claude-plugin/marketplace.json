@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "nse-day-trader",
-      "description": "15 Claude skills for the NSE, with your broker's charges in every number and paper trading by default.",
+      "description": "15 Claude skills for the NSE, with your broker's charges in every number and paper trading by default. For learning and research only. Invest at your own risk.",
       "source": "./",
       "category": "productivity"
     }

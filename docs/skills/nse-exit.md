@@ -71,3 +71,5 @@ Ways to set the stop: `or-mid`, `or-low`, `price:1215`, `pct:1` or `atr:1.5`.
 ---
 
 Next: [`/nse-timemachine`](nse-timemachine.md), to see what charges do to the odds.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*

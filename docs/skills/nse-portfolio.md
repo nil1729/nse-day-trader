@@ -69,3 +69,5 @@ If every stop is hit: ₹2,850 lost, 3.2% of your money.
 ---
 
 Next: [`/nse-lab`](nse-lab.md), to test an idea on past prices.
+
+*For learning and research only. Invest at your own risk. [Disclaimer](../../README.md#disclaimer)*
