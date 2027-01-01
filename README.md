@@ -42,7 +42,7 @@ odds are examples.*
 **Claude on the web or desktop**
 
 1. Open **Plugins** in the sidebar. Some accounts show **Customize**, then **Plugins**.
-2. Choose **Add**, then **Add marketplace**, and enter `riki-nitdgp/nse-day-trader-skill`.
+2. Choose **Add**, then **Add marketplace**, and enter `riki-nitdgp/nse-day-trader`.
 3. Add **nse-day-trader** from the list.
 4. Let it reach the price sites. In **Settings**, then **Capabilities**, turn on **Use the internet while making files** (some accounts call it
    **Allow network egress**). Under **Allowed websites**, add the [three addresses it uses](#what-it-connects-to-and-what-it-keeps). Then start a
@@ -51,7 +51,7 @@ odds are examples.*
 **Claude Code**
 
 ```
-/plugin marketplace add riki-nitdgp/nse-day-trader-skill
+/plugin marketplace add riki-nitdgp/nse-day-trader
 /plugin install nse-day-trader@nse-day-trader
 ```
 
@@ -314,7 +314,7 @@ There is more in [known limits](docs/how-it-works.md#known-limits).
 | `no nse/universe.txt` | Run `/nse-scanner universe` once |
 | Results differ from your broker | Your broker's price and contract note are the ones that count |
 
-Found a bug or a safety problem? [Open an issue](https://github.com/riki-nitdgp/nse-day-trader-skill/issues). Leave out account numbers and holdings.
+Found a bug or a safety problem? [Open an issue](https://github.com/riki-nitdgp/nse-day-trader/issues). Leave out account numbers and holdings.
 
 **More to read:** [Guides](docs/README.md) · [All the rules](docs/rules.md) · [How it works](docs/how-it-works.md) · [Development](docs/development.md)
 

@@ -1,12 +1,13 @@
 name: tests
+# Runs on the owner's own pull requests, or by hand: Actions tab, "tests", "Run workflow".
 on:
   pull_request:
-  push:
-    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-22.04          # the newest runner that still has Python 3.8
     strategy:
       fail-fast: false

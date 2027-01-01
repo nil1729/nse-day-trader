@@ -43,6 +43,9 @@ tests/                   test suite and fixtures
 for d in skills/nse-*/; do [ "$d" = "skills/nse-scanner/" ] || cp skills/nse-scanner/nse.py "$d"; done
 ```
 
+Only the owner can change `main`. On GitHub the tests run on the owner's own pull requests, or when the owner starts them from the **Actions** tab. If you
+send a pull request from a fork, run the tests on your computer first and say so in it.
+
 `RELIANCE.json` holds one real session. `DEMO-60d.json` has 45 synthetic sessions before it and is for testing only: never read
 its odds as real. Each December, add the next year's holidays from the NSE circular to `HOLIDAYS` in `nse.py`, and the
 RBI, Fed and Budget dates to `MARKET_EVENTS`. Check `BROKERS` against the brokers' price pages at the same time.
