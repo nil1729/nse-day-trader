@@ -59,7 +59,7 @@ Size: 61 shares = ₹74,633.50.
 | `If the stop fills: -₹329.80` | Your planned worst case. Be sure you can live with it |
 | `SMALL TRADE` | Charges are a big part of this trade. Read that line before anything else |
 
-All the settings are in the [README](../../README.md#your-rules).
+Every setting is explained in [Your rules](../rules.md).
 
 ## How it helps
 

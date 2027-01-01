@@ -4,7 +4,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "docs"))
 import demo  # noqa: E402
 GUIDES = sorted(glob.glob(os.path.join(ROOT, "docs", "skills", "*.md")))
-PAGES = GUIDES + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
+PAGES = GUIDES + [os.path.join(ROOT, "docs", n + ".md") for n in ("rules", "how-it-works", "development")] + [os.path.join(ROOT, "docs", "README.md"), os.path.join(ROOT, "README.md")]
 SKILLS = sorted(os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "skills", "nse-*")))
 
 
