@@ -8,34 +8,59 @@ against your limits, and paper trade it on real candles.
 - Plain Python 3.8+, nothing to `pip install`
 - Paper trading by default; no script in this repo can place an order
 
+![Eight skills light up one after another: scanner, news, entry, exit, time machine, budget, risk and broker. The paper trade ends with a loss of 219.98 rupees.](docs/img/flow.gif)
+
+*One trade from start to finish, on real RELIANCE prices. The news step and the past days behind the odds are examples.*
+
+**[Read the guides](docs/README.md)**: one page for each skill, with an animation, in plain words for beginners.
+
 > **Not financial advice.** This is software that reads public data and does arithmetic. SEBI found that over 70% of individual
 > intraday traders in the cash market lost money in FY23. Use money you can afford to lose, or stay on paper.
 
 ## Contents
 
-[The skills](#the-skills) · [Install](#install) · [Quick start](#quick-start) · [Try it offline](#try-it-offline) ·
+[The skills](#the-skills) · [Guides](docs/README.md) · [Install](#install) · [Quick start](#quick-start) · [Try it offline](#try-it-offline) ·
 [A real example](#a-real-example) · [Your rules](#your-rules) · [How it works](#how-it-works) · [Does it work?](#does-the-strategy-work) · [Data sources](#data-sources) ·
 [Safety](#safety) · [Limits](#known-limits) · [Development](#development) · [Credits](#credits)
 
 ## The skills
 
-| Skill | Job | Tool |
+Click a name for its guide.
+
+### Plan and place a trade, in this order
+
+| Skill | Job | When |
 | --- | --- | --- |
-| `/nse-scanner` | Finds opening-range breakouts, 20-day breakouts, bull flags and oversold stocks | `scan.py` |
-| `/nse-news` | Reads company filings with the NSE and flags the important ones | `news.py` |
-| `/nse-entry` | Watches bar by bar and says the moment to get in | `entry.py` |
-| `/nse-exit` | Sets the stop and target before the entry, on NSE tick sizes | `exit.py` |
-| `/nse-timemachine` | Replays the trade 10,000 times and re-runs the rule on past sessions | `timemachine.py` |
-| `/nse-budget` | Works out the number of shares that fits your max loss, charges included | `size.py` |
-| `/nse-risk` | PASS or BLOCK against your limits | `check.py` |
-| `/nse-broker` | Records your yes, runs the paper account, prints order fields for live trading | `ticket.py` |
-| `/nse-alerts` | Price, stop, target and square-off alerts; NSE hours and holidays | `alerts.py` |
-| `/nse-analyst` | Quarterly results in crore rupees, against last year and last quarter | `facts.py` |
-| `/nse-insider` | Promoter and director trades, bulk deals and block deals | `insider.py` |
-| `/nse-events` | Warns what is due while you hold a stock: results, RBI, Fed, Budget, holidays | `events.py` |
-| `/nse-diary` | Why you bought, what would prove you wrong, and what your own record shows | `diary.py` |
-| `/nse-portfolio` | Too much in one stock or sector? Risk to your stops, delivery charges at five brokers | `portfolio.py` |
-| `/nse-lab` | Tests a buying rule on years of prices and says PASS or FAIL | `lab.py` |
+| [`/nse-scanner`](docs/skills/nse-scanner.md) | Finds opening-range breakouts, 20-day breakouts, bull flags and oversold stocks | At the start of the day |
+| [`/nse-news`](docs/skills/nse-news.md) | Reads company filings with the NSE and flags the important ones | Before you trust a chart |
+| [`/nse-entry`](docs/skills/nse-entry.md) | Watches bar by bar and says the moment to get in | You have picked one stock |
+| [`/nse-exit`](docs/skills/nse-exit.md) | Sets the stop and target before the entry, on NSE tick sizes | Right after the trigger |
+| [`/nse-timemachine`](docs/skills/nse-timemachine.md) | Replays the trade 10,000 times and re-runs the rule on past sessions | To see what charges do |
+| [`/nse-budget`](docs/skills/nse-budget.md) | Works out the number of shares that fits your max loss, charges included | The stop is set |
+| [`/nse-risk`](docs/skills/nse-risk.md) | PASS or BLOCK against your limits | Before every order |
+| [`/nse-broker`](docs/skills/nse-broker.md) | Records your yes, runs the paper account, prints order fields for live trading | After a PASS |
+
+### Use at any time
+
+| Skill | Job | When |
+| --- | --- | --- |
+| [`/nse-alerts`](docs/skills/nse-alerts.md) | Price, stop, target and square-off alerts; NSE hours and holidays | While a trade is open |
+| [`/nse-events`](docs/skills/nse-events.md) | Warns what is due while you hold a stock: results, RBI, Fed, Budget, holidays | Before holding overnight |
+| [`/nse-diary`](docs/skills/nse-diary.md) | Why you bought, what would prove you wrong, and what your own record shows | Before and after each trade |
+| [`/nse-analyst`](docs/skills/nse-analyst.md) | Quarterly results in crore rupees, against last year and last quarter | After a company reports |
+| [`/nse-insider`](docs/skills/nse-insider.md) | Promoter and director trades, bulk deals and block deals | In the evening |
+| [`/nse-portfolio`](docs/skills/nse-portfolio.md) | Too much in one stock or sector? Risk to your stops, delivery charges at five brokers | Monthly, for what you keep |
+| [`/nse-lab`](docs/skills/nse-lab.md) | Tests a buying rule on years of prices and says PASS or FAIL | Before you trust an idea |
+
+### See three of them at work
+
+| Entry: wait for the close | Risk: pass or block |
+| --- | --- |
+| [![Candles set an opening range, stay under it, then one closes above it and the tool says triggered.](docs/img/nse-entry.gif)](docs/skills/nse-entry.md) | [![One order passes ten checks. A bigger one with no stop is blocked.](docs/img/nse-risk.gif)](docs/skills/nse-risk.md) |
+
+**Lab: this rule made a small profit on prices that moved purely by chance.** The tool still says FAIL, which is the right answer.
+
+[![A rule is tested on random prices. Two checks pass, four fail, and the verdict is FAIL.](docs/img/nse-lab.gif)](docs/skills/nse-lab.md)
 
 ## Install
 
@@ -237,13 +262,15 @@ rules, out of git.
 python3 -m unittest discover -s tests
 ```
 
-The tests run offline. `tests/mutate.py` breaks the code on purpose and reports how many breaks the tests catch.
+The tests run offline. They also check the guides: a quoted line, option or link that no longer exists fails. After changing what a tool prints,
+update its guide and run `python3 docs/make_gifs.py` (needs `pip install pillow`). `tests/mutate.py` breaks the code on purpose and reports how many breaks the tests catch.
 
 ```
 .claude-plugin/          plugin and marketplace manifests
 skills/nse-*/SKILL.md    instructions Claude follows
 skills/nse-*/*.py        the tool for that skill
 skills/nse-*/nse.py      shared engine: calendar, ticks, charges, data readers
+docs/                    a guide and an animation for each skill, and the scripts that make them
 paper/                   ten-day paper test: plan, runner, daily data step
 tests/                   test suite and fixtures
 ```
