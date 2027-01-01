@@ -59,6 +59,10 @@ class Guides(unittest.TestCase):
             with open(os.path.join(ROOT, "docs", "img", s + ".gif"), "rb") as fh: b = fh.read()
             self.assertEqual((b[:6], struct.unpack("<HH", b[6:10])), (b"GIF89a", (960, 600)), s); self.assertIn(b"NETSCAPE2.0", b); self.assertLess(len(b), 600000, s)
 
+    def test_icon_is_what_the_plugin_directory_accepts(self):
+        with open(os.path.join(ROOT, ".claude-plugin", "icon.png"), "rb") as fh: b = fh.read()
+        w, h = struct.unpack(">II", b[16:24]); self.assertEqual((b[:8], w), (b"\x89PNG\r\n\x1a\n", h)); self.assertTrue(512 <= w <= 2048 and len(b) < 2000000)
+
     def test_quoted_output_is_what_the_tools_print(self):
         real = "\n".join(" ".join(x.split()) for _, text in demo.collect().values() for x in text.split("\n"))      # guides wrap long lines
         for p in GUIDES:
